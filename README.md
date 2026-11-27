@@ -70,12 +70,11 @@ Actions → live (the `stop` workflow does both for you).
 1. youtube.com → **Create → Go live → Stream** (the RTMP tab, not webcam).
 2. Copy the permanent **stream key**.
 3. Title + thumbnail, visibility **Public**, latency **Normal**.
-4. Turn **auto-start / auto-stop ON** — that is what makes it hands-free: YouTube
-   goes live the moment the encoder connects and ends when it disconnects.
-   (With auto-start OFF you must press **Go live** in Studio each time.)
-5. For an evergreen channel use a **recurring 24/7 event**; for one broadcast
-   use a **scheduled** event. The event flips to "offline" only when you run
-   `stop`.
+4. Set **Auto-start ON** and **Auto-stop OFF**. Auto-start makes YouTube go live the
+   moment the encoder connects; auto-stop OFF keeps the same broadcast alive
+   across the 6-hourly encoder hand-off (a 15-second buffer, not a new video).
+5. Use a **recurring 24/7 event** for an always-on channel, or a **scheduled**
+   event for one broadcast. The event ends only when you run `stop`.
 
 > New channels: YouTube sometimes throttles very long static streams. A real
 > page with motion is fine; avoid a frozen image for hours.
