@@ -2,3 +2,7 @@
 preview.png
 site-shot.png
 yt_thumb_check.jpg
+token.json
+oauth_get.py
+oauth*.log
+out/
