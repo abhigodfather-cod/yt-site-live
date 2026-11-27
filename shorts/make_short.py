@@ -4,7 +4,7 @@
 Runs in GitHub Actions (cloud). Nothing executes on the phone.
 Outputs: out/short.mp4, out/thumb.jpg (1280x720), out/meta.json
 """
-import json, os, re, subprocess, sys, textwrap
+import json, os, re, subprocess, sys, textwrap, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -63,7 +63,7 @@ def rounded(draw, box, r, fill):
 
 
 def fetch_site():
-    """Screenshot the tracker + read contender rows with Playwright."""
+    """Screenshot the tracker (visual proof) with Playwright."""
     import asyncio
     from playwright.async_api import async_playwright
 
@@ -73,55 +73,22 @@ def fetch_site():
             pg = await b.new_page(viewport={"width": 1280, "height": 860}, device_scale_factor=1)
             await pg.goto(SITE, wait_until="domcontentloaded", timeout=90000)
             try:
-                await pg.wait_for_selector(".competitor-card .card-name, .competitor-card", timeout=45000)
+                await pg.wait_for_selector(".competitor-card", timeout=45000)
             except Exception:
                 pass
             await pg.wait_for_timeout(9000)
             await pg.screenshot(path=f"{OUT}/page.png", full_page=False)
-            data = await pg.evaluate("""() => {
-                const out = [];
-                document.querySelectorAll('.competitor-card').forEach(c => {
-                    const nameEl = c.querySelector('.card-name, .name, h3, h4, .competitor-name');
-                    const pctEl  = c.querySelector('.card-pct, .pct, .percent, .score, .card-score');
-                    const t = c.innerText.replace(/\\s+/g,' ').trim();
-                    out.push({name: nameEl ? nameEl.innerText.trim() : null,
-                              pct: pctEl ? pctEl.innerText.trim() : null, raw: t.slice(0,180)});
-                });
-                return {cards: out, body: document.body.innerText.slice(0, 4000)};
-            }""")
             await b.close()
-            return data
 
-    return asyncio.run(run())
+    asyncio.run(run())
 
 
-def parse_contenders(data):
-    rows = []
-    for c in data.get("cards", []):
-        raw = c.get("raw", "")
-        pct = None
-        m = re.search(r"(\d{1,3}\.\d)\s*%", (c.get("pct") or "") + " " + raw)
-        if m:
-            pct = float(m.group(1))
-        name = c.get("name")
-        if not name:
-            mm = re.match(r"[#\d\s]*([A-Za-z0-9_\-\. ]{2,24})", raw)
-            name = mm.group(1).strip() if mm else None
-        if name and pct is not None:
-            rows.append({"name": name[:24], "pct": pct})
-    if not rows:
-        body = data.get("body", "")
-        for mm in re.finditer(r"([A-Za-z0-9_\-]{3,20})\s*\n?\s*([0-9]{1,3}\.[0-9])%", body):
-            rows.append({"name": mm.group(1), "pct": float(mm.group(2))})
-    # de-dup, sort desc
-    seen, clean = set(), []
-    for r in sorted(rows, key=lambda x: -x["pct"]):
-        k = r["name"].lower()
-        if k in seen:
-            continue
-        seen.add(k)
-        clean.append(r)
-    return clean[:4]
+def fetch_state():
+    """Authoritative leaderboard numbers = the site's own API (what the cards show)."""
+    req = urllib.request.Request(
+        SITE.rstrip("/") + "/api/state",
+        headers={"User-Agent": "Mozilla/5.0 KratosBot", "Accept": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=60).read())
 
 
 def compose(contenders, page_png):
@@ -145,9 +112,9 @@ def compose(contenders, page_png):
     name = leader["name"].upper()
     fn = fit(d, name + " IS AT", font(BOLD, 104), W - 120)
     d.text((60, 262), name + " IS AT", font=fn, fill=WHITE)
-    d.text((60, 358), f"{leader['pct']:.1f}%", font=font(BOLD, 214), fill=NEON)
+    d.text((60, 358), f"{leader['pct']:g}%", font=font(BOLD, 214), fill=NEON)
     if gap is not None and second:
-        line = f"{gap}% ahead of {second['name']} · {second['pct']:.1f}%"
+        line = f"{gap}% ahead of {second['name']} · {second['pct']:g}%"
         d.text((60, 596), line, font=fit(d, line, font(BOLD, 44), W - 120), fill=WHITE)
 
     # ---- screenshot card (fixed band 700..1260)
@@ -172,7 +139,7 @@ def compose(contenders, page_png):
         d.text((60, yy + 6), f"{i+1}", font=font(BOLD, 42), fill=MUTED)
         nm = c["name"][:15]
         d.text((120, yy + 4), nm, font=fit(d, nm, font(BOLD, 44), 620), fill=WHITE)
-        d.text((W - 260, yy + 4), f"{c['pct']:.1f}%", font=font(BOLD, 44), fill=NEON)
+        d.text((W - 260, yy + 4), f"{c['pct']:g}%", font=font(BOLD, 44), fill=NEON)
         rounded(d, (120, yy + 60, W - 60, yy + 74), 7, (44, 48, 70))
         fill_w = int((W - 180) * min(c["pct"], 100) / 100)
         rounded(d, (120, yy + 60, 120 + max(fill_w, 14), yy + 74), 7,
@@ -197,8 +164,8 @@ def make_thumb(img, path):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    data = fetch_site()
-    contenders = parse_contenders(data)
+    fetch_site()
+    contenders = parse_contenders(fetch_state())
     if not contenders:
         print("No contenders parsed; aborting so we never post junk.", file=sys.stderr)
         return 2
@@ -217,13 +184,13 @@ def main():
 
     second = contenders[1] if len(contenders) > 1 else None
     gap = round(leader["pct"] - second["pct"], 1) if second else 0
-    title = f"GTA 6 on PC: {leader['name']} is at {leader['pct']:.1f}% 🔴 #Shorts"
+    title = f"GTA 6 on PC: {leader['name']} is at {leader['pct']:g}% 🔴 #Shorts"
     desc = (
-        f"{leader['name']} just hit {leader['pct']:.1f}% on the GTA 6 PC port race"
-        + (f" — {gap}% ahead of {second['name']} ({second['pct']:.1f}%)." if second else ".")
+        f"{leader['name']} just hit {leader['pct']:g}% on the GTA 6 PC port race"
+        + (f" — {gap}% ahead of {second['name']} ({second['pct']:g}%)." if second else ".")
         + "\n\nFull race, live 24/7: https://youtube.com/live/" + LIVE_ID
         + "\n\n"
-        + " · ".join(f"{i+1}. {c['name']} {c['pct']:.1f}%" for i, c in enumerate(contenders[:3]))
+        + " · ".join(f"{i+1}. {c['name']} {c['pct']:g}%" for i, c in enumerate(contenders[:3]))
         + "\n\n#GTA6 #GTA6PC #GTA6PCport #shorts"
     )
     meta = {
