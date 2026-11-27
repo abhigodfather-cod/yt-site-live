@@ -18,6 +18,10 @@ on:
         description: "Optional audio file URL (mp3/m4a), blank = silent"
         required: false
         default: ""
+      minutes:
+        description: "Auto-stop after N minutes (0 = keep streaming)"
+        required: false
+        default: "0"
   schedule:
     - cron: "7 */6 * * *"   # backup kickstart in case a hand-off is missed
 
@@ -43,6 +47,7 @@ jobs:
         env:
           IN_URL: ${{ inputs.site_url }}
           IN_AUDIO: ${{ inputs.audio_file }}
+          IN_MINS: ${{ inputs.minutes }}
           VAR_URL: ${{ vars.SITE_URL }}
           IN_Q: ${{ inputs.quality }}
         run: |
@@ -57,10 +62,17 @@ jobs:
           else
             echo "w=1920" >> "$GITHUB_OUTPUT"; echo "h=1080" >> "$GITHUB_OUTPUT"; echo "br=4500k" >> "$GITHUB_OUTPUT"
           fi
+          MINS="${IN_MINS:-0}"
+          if [ "$MINS" -gt 0 ] 2>/dev/null; then
+            echo "max=$((MINS * 60))" >> "$GITHUB_OUTPUT"; echo "handoff=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "max=20400" >> "$GITHUB_OUTPUT"; echo "handoff=yes" >> "$GITHUB_OUTPUT"
+          fi
 
       # Hands the torch to the next run 90s before this one dies, so YouTube
       # never sees a real offline. Killing the workflow cancels this too.
       - name: Queue next run (hand-off)
+        if: steps.cfg.outputs.handoff == 'yes'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -79,5 +91,5 @@ jobs:
           VBITRATE: ${{ steps.cfg.outputs.br }}
           FPS: "30"
           REFRESH_SECS: "1800"
-          MAX_RUNTIME_SECS: "20400"
+          MAX_RUNTIME_SECS: ${{ steps.cfg.outputs.max }}
         run: bash stream.sh
