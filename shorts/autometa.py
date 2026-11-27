@@ -60,7 +60,7 @@ def main():
     leader, second = ranked[0], ranked[1]
     l, lp = leader["name"], fmt(leader["score"])
     r, rp = second["name"], fmt(second["score"])
-    title = f"🔴 GTA 6 PC PORT LIVE 24/7 — {l} {lp} | Progress Tracker"[:100]
+    title = f"🔴 GTA 6 PC Port LIVE 24/7 — {l} {lp} vs {r} {rp} | Tracker"[:100]
 
     yt = YT()
     cur = yt.get("videos", part="snippet", id=LIVE_ID)["items"][0]["snippet"]

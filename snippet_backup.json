@@ -1,0 +1,75 @@
+{
+ "publishedAt": "2026-11-27T14:32:14Z",
+ "channelId": "UC1MUPIvwyqCYTJhaj4CVvmA",
+ "title": "\ud83d\udd34 GTA 6 PC PORT LIVE 24/7 \u2014 suri 61.0% vs VIctory 56.3% | Progress Tracker",
+ "description": "\ud83d\udd34 GTA 6 is being ported to PC in the open \u2014 this stream tracks the race live, 24/7.\nEvery merged pull request, every shader recompile and every FPS milestone appears here within 30 seconds.\n\nFour open-source projects are racing to boot GTA VI on Windows: compatibility layers, decomp recompiles and Vulkan/DXIL shader work, all public on GitHub. The tracker on screen ranks them by real progress, not by hype.\n\n\ud83c\udfc1 WHAT YOU SEE ON SCREEN\n\u2022 PortWatch VI live rankings \u2014 who is closest to a playable build\n\u2022 Build stages: loads \u2192 boots \u2192 menus \u2192 in-game lighting \u2192 playable\n\u2022 Merges per hour + 12h velocity curve (RACE LINE)\n\u2022 FPS and shader telemetry from real test runs\n\u2022 Race timeline and latest PR activity, refreshed every 30 seconds\n\n\u23f1 Synced live from git + portwatch-vi.xyz every 30s. No replays, no edits.\n\n\ud83d\udd17 Full tracker: https://gta6pc-port-tracker.onrender.com/\n\u2615 Support the project: https://ko-fi.com/gta6pcport\n\ud83d\udcac Type !vote in chat to call the winner\n\nGTA VI launched on PlayStation 5 and Xbox Series X|S. No official PC version has been announced. Everything on this stream is community work on public repositories.\n\nFan-made tracker. Not affiliated with Rockstar Games or Take-Two Interactive.\n\n#GTA6 #GTA6PC #GTAVI #GTA6PCport #PortWatchVI",
+ "thumbnails": {
+  "default": {
+   "url": "https://i.ytimg.com/vi/InzDrrUkxwk/default.jpg?v=6b09e35c",
+   "width": 120,
+   "height": 90
+  },
+  "medium": {
+   "url": "https://i.ytimg.com/vi/InzDrrUkxwk/mqdefault.jpg?v=6b09e35c",
+   "width": 320,
+   "height": 180
+  },
+  "high": {
+   "url": "https://i.ytimg.com/vi/InzDrrUkxwk/hqdefault.jpg?v=6b09e35c",
+   "width": 480,
+   "height": 360
+  },
+  "standard": {
+   "url": "https://i.ytimg.com/vi/InzDrrUkxwk/sddefault.jpg?v=6b09e35c",
+   "width": 640,
+   "height": 480
+  },
+  "maxres": {
+   "url": "https://i.ytimg.com/vi/InzDrrUkxwk/maxresdefault.jpg?v=6b09e35c",
+   "width": 1280,
+   "height": 720
+  }
+ },
+ "channelTitle": "Kratos ",
+ "tags": [
+  "Gta 6",
+  "port",
+  "live update",
+  "gta 6 pc",
+  "gta 6 pc port",
+  "gta vi pc",
+  "gta 6 on pc",
+  "gta 6 pc tracker",
+  "gta 6 pc progress",
+  "portwatch vi",
+  "gta 6 pc race",
+  "xcl gta 6",
+  "victory gta 6",
+  "gta 6 pc live",
+  "gta 6 pc port live",
+  "gta vi pc port",
+  "gta 6 pc mod",
+  "gta 6 shaders",
+  "gta 6 pc fps",
+  "rockstar games",
+  "take two",
+  "gta 6 news",
+  "gta 6 update",
+  "gta 6 pc release",
+  "open source gta 6",
+  "gta 6 decomp",
+  "gta 6 recomp",
+  "gta 6 pc progress tracker",
+  "gta 6 reverse engineering",
+  "gta 6 pc gameplay",
+  "portwatch"
+ ],
+ "categoryId": "20",
+ "liveBroadcastContent": "live",
+ "defaultLanguage": "en-IN",
+ "localized": {
+  "title": "\ud83d\udd34 GTA 6 PC PORT LIVE 24/7 \u2014 suri 61.0% vs VIctory 56.3% | Progress Tracker",
+  "description": "\ud83d\udd34 GTA 6 is being ported to PC in the open \u2014 this stream tracks the race live, 24/7.\nEvery merged pull request, every shader recompile and every FPS milestone appears here within 30 seconds.\n\nFour open-source projects are racing to boot GTA VI on Windows: compatibility layers, decomp recompiles and Vulkan/DXIL shader work, all public on GitHub. The tracker on screen ranks them by real progress, not by hype.\n\n\ud83c\udfc1 WHAT YOU SEE ON SCREEN\n\u2022 PortWatch VI live rankings \u2014 who is closest to a playable build\n\u2022 Build stages: loads \u2192 boots \u2192 menus \u2192 in-game lighting \u2192 playable\n\u2022 Merges per hour + 12h velocity curve (RACE LINE)\n\u2022 FPS and shader telemetry from real test runs\n\u2022 Race timeline and latest PR activity, refreshed every 30 seconds\n\n\u23f1 Synced live from git + portwatch-vi.xyz every 30s. No replays, no edits.\n\n\ud83d\udd17 Full tracker: https://gta6pc-port-tracker.onrender.com/\n\u2615 Support the project: https://ko-fi.com/gta6pcport\n\ud83d\udcac Type !vote in chat to call the winner\n\nGTA VI launched on PlayStation 5 and Xbox Series X|S. No official PC version has been announced. Everything on this stream is community work on public repositories.\n\nFan-made tracker. Not affiliated with Rockstar Games or Take-Two Interactive.\n\n#GTA6 #GTA6PC #GTAVI #GTA6PCport #PortWatchVI"
+ },
+ "defaultAudioLanguage": "en-US"
+}
