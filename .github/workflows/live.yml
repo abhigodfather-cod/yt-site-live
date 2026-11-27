@@ -92,4 +92,14 @@ jobs:
           FPS: "30"
           REFRESH_SECS: "1800"
           MAX_RUNTIME_SECS: ${{ steps.cfg.outputs.max }}
+          SCREENSHOT_PATH: /tmp/probe.png
         run: bash stream.sh
+
+      - name: Upload preview frame
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: /tmp/probe.png
+          if-no-files-found: ignore
+          retention-days: 3

@@ -61,7 +61,19 @@ start_browser() {
     --user-data-dir=/tmp/chrome-profile \
     >>/tmp/chromium.log 2>&1 &
   CHROME_PID=$!
-  sleep 8   # let fonts, images and video posters settle
+  sleep 10   # let fonts, images and video posters settle
+  probe
+}
+
+# Grab one frame so you can see exactly what is being broadcast.
+probe() {
+  ffmpeg -hide_banner -loglevel error -y -f x11grab -video_size "${WIDTH}x${HEIGHT}" \
+    -i "$DISP.0" -frames:v 1 -vf scale=640:-1 "${SCREENSHOT_PATH:-/tmp/probe.png}" 2>/dev/null
+  if [ -f "${SCREENSHOT_PATH:-/tmp/probe.png}" ]; then
+    log "preview saved ($(stat -c%s "${SCREENSHOT_PATH:-/tmp/probe.png}") bytes)"
+  else
+    log "WARNING: could not capture the screen"
+  fi
 }
 
 refresh_loop() {
