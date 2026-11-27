@@ -1,0 +1,83 @@
+name: live
+
+# Free 24/7 website -> YouTube live. Nothing runs on your phone:
+# you start / stop / change the site from the GitHub mobile app or website.
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: "Website URL to broadcast (blank = uses the SITE_URL variable)"
+        required: false
+        default: ""
+      quality:
+        description: "Stream quality"
+        type: choice
+        options: ["1080p", "720p"]
+        default: "1080p"
+      audio_file:
+        description: "Optional audio file URL (mp3/m4a), blank = silent"
+        required: false
+        default: ""
+  schedule:
+    - cron: "7 */6 * * *"   # backup kickstart in case a hand-off is missed
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install encoder + virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg xvfb
+          google-chrome --version
+
+      - name: Resolve settings
+        id: cfg
+        env:
+          IN_URL: ${{ inputs.site_url }}
+          IN_AUDIO: ${{ inputs.audio_file }}
+          VAR_URL: ${{ vars.SITE_URL }}
+          IN_Q: ${{ inputs.quality }}
+        run: |
+          URL="${IN_URL:-$VAR_URL}"
+          if [ -z "$URL" ]; then echo "::error::No site URL. Set the SITE_URL repository variable or pass site_url."; exit 1; fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          if [ -n "$IN_AUDIO" ]; then
+            curl -fsSL "$IN_AUDIO" -o /tmp/bed.mp3 && echo "audio=/tmp/bed.mp3" >> "$GITHUB_OUTPUT" || true
+          fi
+          if [ "$IN_Q" = "720p" ]; then
+            echo "w=1280" >> "$GITHUB_OUTPUT"; echo "h=720" >> "$GITHUB_OUTPUT"; echo "br=2500k" >> "$GITHUB_OUTPUT"
+          else
+            echo "w=1920" >> "$GITHUB_OUTPUT"; echo "h=1080" >> "$GITHUB_OUTPUT"; echo "br=4500k" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Hands the torch to the next run 90s before this one dies, so YouTube
+      # never sees a real offline. Killing the workflow cancels this too.
+      - name: Queue next run (hand-off)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          nohup bash -c 'sleep 20310; gh workflow run live.yml --repo "$GITHUB_REPOSITORY"' \
+            >/tmp/handoff.log 2>&1 &
+
+      - name: Push live
+        continue-on-error: true
+        timeout-minutes: 348
+        env:
+          STREAM_URL: ${{ steps.cfg.outputs.url }}
+          STREAM_KEY: ${{ secrets.YT_STREAM_KEY }}
+          AUDIO_FILE: ${{ steps.cfg.outputs.audio }}
+          WIDTH: ${{ steps.cfg.outputs.w }}
+          HEIGHT: ${{ steps.cfg.outputs.h }}
+          VBITRATE: ${{ steps.cfg.outputs.br }}
+          FPS: "30"
+          REFRESH_SECS: "1800"
+          MAX_RUNTIME_SECS: "20400"
+        run: bash stream.sh

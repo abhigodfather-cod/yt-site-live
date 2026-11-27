@@ -1,0 +1,27 @@
+name: stop
+
+# One tap from the GitHub mobile app: kills the live stream immediately.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel every live run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for id in $(gh run list --workflow live.yml --status in_progress --json databaseId --jq '.[].databaseId'); do
+            echo "cancelling run $id"
+            gh run cancel "$id"
+          done
+          for id in $(gh run list --workflow live.yml --status queued --json databaseId --jq '.[].databaseId'); do
+            echo "cancelling queued run $id"
+            gh run cancel "$id"
+          done
+          gh run list --workflow live.yml --limit 3

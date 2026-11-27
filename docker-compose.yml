@@ -1,0 +1,17 @@
+services:
+  live:
+    build: .
+    container_name: yt-site-live
+    restart: unless-stopped
+    shm_size: "1gb"
+    environment:
+      STREAM_URL: "https://your-website.com"
+      STREAM_KEY: "${STREAM_KEY}"
+      WIDTH: "1920"
+      HEIGHT: "1080"
+      FPS: "30"
+      VBITRATE: "4500k"
+      REFRESH_SECS: "1800"
+      # AUDIO_FILE: "/audio/bed.mp3"
+    # volumes:
+    #   - ./audio:/audio:ro
