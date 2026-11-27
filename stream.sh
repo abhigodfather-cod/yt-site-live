@@ -61,19 +61,35 @@ start_browser() {
     --user-data-dir=/tmp/chrome-profile \
     >>/tmp/chromium.log 2>&1 &
   CHROME_PID=$!
-  sleep 10   # let fonts, images and video posters settle
-  probe
+  settle
+}
+
+# Wait for the page to actually paint (cold hosts like Render can take ~30s).
+settle() {
+  local out="${SCREENSHOT_PATH:-/tmp/probe.png}" i=0 size=0
+  while [ "$i" -lt 10 ]; do
+    sleep 4
+    ffmpeg -hide_banner -loglevel error -y -f x11grab -video_size "${WIDTH}x${HEIGHT}" \
+      -i "$DISP.0" -frames:v 1 -vf scale=640:-1 "$out" 2>/dev/null
+    size=$(stat -c%s "$out" 2>/dev/null || echo 0)
+    i=$((i + 1))
+    [ "$size" -gt 4000 ] && break
+  done
+  if [ "$size" -gt 4000 ]; then
+    log "page painted after $((i * 4))s (preview ${size} bytes)"
+  else
+    log "WARNING: screen still looks blank after $((i * 4))s"
+    log "--- chromium log ---"; tail -n 25 /tmp/chromium.log 2>/dev/null || true
+    log "--- windows ---"; xwininfo -root -children 2>/dev/null | tail -n 10 || true
+  fi
 }
 
 # Grab one frame so you can see exactly what is being broadcast.
 probe() {
+  local out="${SCREENSHOT_PATH:-/tmp/probe.png}"
   ffmpeg -hide_banner -loglevel error -y -f x11grab -video_size "${WIDTH}x${HEIGHT}" \
-    -i "$DISP.0" -frames:v 1 -vf scale=640:-1 "${SCREENSHOT_PATH:-/tmp/probe.png}" 2>/dev/null
-  if [ -f "${SCREENSHOT_PATH:-/tmp/probe.png}" ]; then
-    log "preview saved ($(stat -c%s "${SCREENSHOT_PATH:-/tmp/probe.png}") bytes)"
-  else
-    log "WARNING: could not capture the screen"
-  fi
+    -i "$DISP.0" -frames:v 1 -vf scale=640:-1 "$out" 2>/dev/null
+  log "preview saved ($(stat -c%s "$out" 2>/dev/null || echo 0) bytes)"
 }
 
 refresh_loop() {
