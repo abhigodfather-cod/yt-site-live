@@ -131,59 +131,56 @@ def compose(contenders, page_png):
     second = contenders[1] if len(contenders) > 1 else None
     gap = round(leader["pct"] - second["pct"], 1) if second else None
 
-    # --- top bar
-    rounded(d, (60, 70, 300, 148), 40, RED)
-    d.ellipse((92, 96, 122, 126), fill=WHITE)
-    d.text((140, 92), "LIVE 24/7", font=font(BOLD, 40), fill=WHITE)
-    d.text((330, 100), "GTA 6 · PC PORT TRACKER", font=font(BOLD, 32), fill=MUTED)
+    # ---- header: badge + label
+    fb = font(BOLD, 40)
+    label = "LIVE 24/7"
+    bw = int(d.textlength(label, font=fb)) + 120
+    rounded(d, (60, 70, 60 + bw, 152), 41, RED)
+    d.ellipse((92, 95, 124, 127), fill=WHITE)
+    d.text((146, 92), label, font=fb, fill=WHITE)
+    d.text((60 + bw + 34, 100), "GTA 6 · PC PORT RACE", font=font(BOLD, 34), fill=MUTED)
 
-    # --- headline
-    y = 210
-    d.text((60, y), "THE PORT RACE", font=font(BOLD, 54), fill=MUTED)
-    y += 78
-    head = f"{leader['name'].upper()} IS AT"
-    f = fit(d, head, font(BOLD, 118), W - 120)
-    d.text((60, y), head, font=f, fill=WHITE)
-    y += f.size + 10
-    pctxt = f"{leader['pct']:.1f}%"
-    d.text((60, y), pctxt, font=font(BOLD, 210), fill=NEON)
-    y += 240
+    # ---- headline block
+    d.text((60, 196), "THE PORT RACE", font=font(BOLD, 44), fill=(190, 196, 215))
+    name = leader["name"].upper()
+    fn = fit(d, name + " IS AT", font(BOLD, 104), W - 120)
+    d.text((60, 262), name + " IS AT", font=fn, fill=WHITE)
+    d.text((60, 358), f"{leader['pct']:.1f}%", font=font(BOLD, 214), fill=NEON)
     if gap is not None and second:
-        d.text((60, y), f"{gap}% ahead of {second['name']}  ·  {second['pct']:.1f}%",
-               font=fit(d, "x" * 10, font(BOLD, 46), W - 120), fill=WHITE)
-        y += 76
+        line = f"{gap}% ahead of {second['name']} · {second['pct']:.1f}%"
+        d.text((60, 596), line, font=fit(d, line, font(BOLD, 44), W - 120), fill=WHITE)
 
-    # --- screenshot card
+    # ---- screenshot card (fixed band 700..1260)
     shot = Image.open(page_png).convert("RGB")
     sw = W - 120
     sh = int(shot.height * sw / shot.width)
     shot = shot.resize((sw, sh), Image.LANCZOS)
-    max_sh = 560
-    if sh > max_sh:
-        shot = shot.crop((0, 0, sw, max_sh))
-        sh = max_sh
-    card = Image.new("RGB", (sw + 8, sh + 8), (40, 44, 66))
-    card.paste(shot, (4, 4))
-    img.paste(card, (60, max(y + 20, 900)))
+    band_top, band_bot = 700, 1270
+    if sh > band_bot - band_top:
+        shot = shot.crop((0, 0, sw, band_bot - band_top))
+        sh = band_bot - band_top
+    card = Image.new("RGB", (sw + 10, sh + 10), (46, 50, 74))
+    card.paste(shot, (5, 5))
+    img.paste(card, (55, band_top))
 
-    # --- standings
-    by = max(y + sh + 60, 1500)
-    if by > H - 430:
-        by = H - 430
-    d.text((60, by), "LIVE STANDINGS", font=font(BOLD, 34), fill=MUTED)
-    by += 60
+    # ---- standings
+    ty = 1320
+    d.text((60, ty), "LIVE STANDINGS", font=font(BOLD, 34), fill=(190, 196, 215))
+    ty += 60
     for i, c in enumerate(contenders[:3]):
-        yy = by + i * 96
-        d.text((60, yy + 12), f"{i+1}", font=font(BOLD, 44), fill=MUTED)
-        d.text((120, yy + 10), c["name"][:14], font=font(BOLD, 46), fill=WHITE)
-        d.text((W - 250, yy + 10), f"{c['pct']:.1f}%", font=font(BOLD, 46), fill=NEON)
-        rounded(d, (120, yy + 68, W - 60, yy + 84), 8, (40, 44, 66))
+        yy = ty + i * 92
+        d.text((60, yy + 6), f"{i+1}", font=font(BOLD, 42), fill=MUTED)
+        nm = c["name"][:15]
+        d.text((120, yy + 4), nm, font=fit(d, nm, font(BOLD, 44), 620), fill=WHITE)
+        d.text((W - 260, yy + 4), f"{c['pct']:.1f}%", font=font(BOLD, 44), fill=NEON)
+        rounded(d, (120, yy + 60, W - 60, yy + 74), 7, (44, 48, 70))
         fill_w = int((W - 180) * min(c["pct"], 100) / 100)
-        rounded(d, (120, yy + 68, 120 + max(fill_w, 12), yy + 84), 8, NEON if i == 0 else (90, 120, 255))
+        rounded(d, (120, yy + 60, 120 + max(fill_w, 14), yy + 74), 7,
+                NEON if i == 0 else (96, 124, 255))
 
-    # --- CTA
-    d.text((60, H - 150), "FULL RACE LIVE 24/7", font=font(BOLD, 44), fill=WHITE)
-    d.text((60, H - 96), f"youtube.com/live/{LIVE_ID}", font=font(BOLD, 36), fill=MUTED)
+    # ---- CTA
+    d.text((60, H - 170), "FULL RACE · LIVE NOW", font=font(BOLD, 48), fill=WHITE)
+    d.text((60, H - 104), f"youtube.com/live/{LIVE_ID}", font=font(BOLD, 40), fill=NEON)
     return img, leader
 
 
