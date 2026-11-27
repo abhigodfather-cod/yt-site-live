@@ -21,5 +21,11 @@ try:
     print("thumbnail set")
 except SystemExit as e:
     print("thumbnail skipped:", e)
+try:
+    pl = yt.ensure_playlist("GTA 6 PC Port Race — Daily Shorts")
+    yt.add_to_playlist(pl, vid)
+    print("added to playlist", pl)
+except SystemExit as e:
+    print("playlist skipped:", e)
 json.dump({"video_id": vid, "url": f"https://youtube.com/shorts/{vid}"},
           open(f"{OUT}/uploaded.json", "w"))

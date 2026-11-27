@@ -6,3 +6,5 @@ token.json
 oauth_get.py
 oauth*.log
 out/
+token_old.json
+.keepalive

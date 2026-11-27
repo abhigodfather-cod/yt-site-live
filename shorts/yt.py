@@ -82,6 +82,26 @@ class YT:
                 headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
             return json.loads(self._req(put).read())
 
+    def ensure_playlist(self, title):
+        """Return the id of the channel's playlist called `title`, creating it once."""
+        ch = self.get("channels", part="contentDetails", mine="true")["items"][0]
+        pls = self.get("playlists", part="snippet", maxResults="50",
+                       channelId=ch["id"])["items"]
+        for p in pls:
+            if p["snippet"]["title"].strip().lower() == title.strip().lower():
+                return p["id"]
+        made = self.post_json("playlists", {
+            "snippet": {"title": title, "description":
+                        "Every daily GTA 6 PC port race update, newest first."},
+            "status": {"privacyStatus": "public"}}, part="snippet,status")
+        return made["id"]
+
+    def add_to_playlist(self, playlist_id, video_id):
+        return self.post_json("playlistItems", {
+            "snippet": {"playlistId": playlist_id,
+                        "resourceId": {"kind": "youtube#video", "videoId": video_id}}},
+            part="snippet")
+
     def set_thumbnail(self, video_id, image_path):
         boundary = "----kratosbnd"
         with open(image_path, "rb") as fh:
