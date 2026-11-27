@@ -26,11 +26,19 @@ DISP=":99"
 export DISPLAY="$DISP"
 CHROME_PID=""
 REC_PID=""
+STOP_FLAG="/tmp/stream.stop"
+rm -f "$STOP_FLAG"
 
 log() { echo "[$(date '+%F %T')] $*"; }
 
+# ffmpeg is a foreground child of the loop, so a signal alone leaves it
+# orphaned and still connected. Kill it by its output URL.
+kill_encoder() { pkill -f "flv ${RTMP_URL}" 2>/dev/null; }
+
 cleanup() {
   log "stopping"
+  touch "$STOP_FLAG"
+  kill_encoder
   [ -n "$REC_PID" ] && kill "$REC_PID" 2>/dev/null
   [ -n "$CHROME_PID" ] && kill "$CHROME_PID" 2>/dev/null
   pkill -f "Xvfb $DISP" 2>/dev/null
@@ -110,7 +118,7 @@ push_loop() {
     in_args=(-f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100")
   fi
 
-  while true; do
+  while [ ! -f "$STOP_FLAG" ]; do
     log "pushing to ${RTMP_URL}"
     ffmpeg -hide_banner -loglevel warning -nostdin \
       -thread_queue_size 512 \
@@ -121,15 +129,21 @@ push_loop() {
       -b:v "$VBITRATE" -maxrate "$VBITRATE" -bufsize $(( ${VBITRATE%k} * 2 ))k \
       -c:a aac -b:a "$ABITRATE" -ar 44100 -ac 2 \
       -f flv "${RTMP_URL}/${STREAM_KEY}"
+    [ -f "$STOP_FLAG" ] && break
     log "ffmpeg exited ($?), retrying in 5s"
     sleep 5
   done
+  log "encoder stopped"
 }
 
 start_display
 start_browser
 refresh_loop &
 if [ "$MAX_RUNTIME_SECS" -gt 0 ]; then
-  ( sleep "$MAX_RUNTIME_SECS"; log "max runtime reached, stopping"; kill -TERM $$ ) &
+  ( sleep "$MAX_RUNTIME_SECS"
+    log "max runtime reached, stopping"
+    touch "$STOP_FLAG"
+    kill_encoder ) &
 fi
 push_loop
+cleanup
