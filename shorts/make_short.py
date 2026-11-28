@@ -91,6 +91,12 @@ def fetch_state():
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
 
 
+def parse_contenders(state):
+    """Leaderboard rows out of /api/state -> [{name, pct}, ...] (top 4)."""
+    ranked = state["portwatch"]["allRanked"]
+    return [{"name": c["name"][:24], "pct": float(c["score"])} for c in ranked[:4]]
+
+
 def compose(contenders, page_png):
     img = gradient(W, H)
     d = ImageDraw.Draw(img)
