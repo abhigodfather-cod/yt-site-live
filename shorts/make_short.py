@@ -158,10 +158,10 @@ def build_angles(state, contenders):
 
     if rem > 0:
         out.append(dict(
-            key="remain", kicker="THE COUNTDOWN", head="LEFT TO 100% COMPLETE",
-            big=f"{rem}%", sub=f"{a['name']} is at {a['pct']:g}% right now",
-            title=f"GTA 6 PC port: {rem}% left to 100% 🔴 #Shorts",
-            lead=f"The GTA 6 PC port is {rem}% away from 100% complete"))
+            key="remain", kicker="THE COUNTDOWN", head="TO 100% COMPLETE",
+            big=f"{rem:g}%", sub=f"{a['name']} is at {a['pct']:g}% right now",
+            title=f"GTA 6 PC port: {rem:g}% left to 100% 🔴 #Shorts",
+            lead=f"The GTA 6 PC port is {rem:g}% away from 100% complete"))
     return out
 
 
