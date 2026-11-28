@@ -1,7 +1,7 @@
 name: live
 
-# Free 24/7 website -> YouTube live. Nothing runs on your phone:
-# you start / stop / change the site from the GitHub mobile app or website.
+# Free 24/7 website -> YouTube live. Runs entirely in the cloud: no phone, no
+# PC left on. rescue.yml supervises it and rebuilds the broadcast if needed.
 on:
   workflow_dispatch:
     inputs:
@@ -105,16 +105,22 @@ jobs:
           retention-days: 3
 
   # GitHub's cron scheduler silently drops most ticks on low-traffic repos, so
-  # the Shorts factory and the title refresh get a nudge from a workflow that
-  # is always running. upload.py refuses to post twice inside SHORTS_MIN_GAP_H
-  # hours, and autometa is a no-op when the numbers have not moved.
+  # each live run also nudges the other jobs. due.py decides whether a Short is
+  # actually owed, so the start and the end of a run never double-post.
   shorts-tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: Nudge the Shorts factory
+      - uses: actions/checkout@v4
+      - name: Refresh title, queue a Short only if one is due
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LIVE_ID: ${{ vars.LIVE_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
-          gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
           gh workflow run autometa.yml --repo "$GITHUB_REPOSITORY"
+          if python3 shorts/due.py; then
+            gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
+          fi

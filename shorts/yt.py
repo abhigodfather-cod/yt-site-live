@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tiny YouTube Data API helper: refresh token -> access token -> JSON calls."""
-import json, os, urllib.error, urllib.parse, urllib.request
+import json, os, re, urllib.error, urllib.parse, urllib.request
+from datetime import datetime, timezone
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/youtube/v3"
@@ -20,9 +21,43 @@ def access_token() -> str:
     return json.loads(r)["access_token"]
 
 
+def _iso_secs(d):
+    """PT1M29S -> 89.0"""
+    m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", d or "")
+    if not m:
+        return 0
+    h, mi, sec = (float(x) if x else 0 for x in m.groups())
+    return h * 3600 + mi * 60 + sec
+
+
 class YT:
     def __init__(self):
         self.tok = access_token()
+
+    # ---- channel bookkeeping -------------------------------------------------
+
+    def recent_short(self):
+        """(age_hours, title) of the newest non-live video under 3 minutes."""
+        ch = self.get("channels", part="contentDetails", mine="true")["items"][0]
+        pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+        ids = [i["snippet"]["resourceId"]["videoId"]
+               for i in self.get("playlistItems", part="snippet", playlistId=pl,
+                                 maxResults="10")["items"]]
+        vids = self.get("videos", part="snippet,contentDetails,liveStreamingDetails",
+                        id=",".join(ids))["items"]
+        now = datetime.now(timezone.utc)
+        best = None
+        for v in vids:
+            if v.get("liveStreamingDetails") or _iso_secs(
+                    v.get("contentDetails", {}).get("duration")) > 180:
+                continue
+            pub = datetime.fromisoformat(
+                v["snippet"]["publishedAt"].replace("Z", "+00:00"))
+            age = (now - pub).total_seconds() / 3600
+            if best is None or age < best[0]:
+                best = (age, v["snippet"]["title"])
+        return best
+
 
     def _req(self, req):
         try:

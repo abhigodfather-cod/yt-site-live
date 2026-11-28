@@ -9,7 +9,9 @@ from PIL import Image, ImageDraw, ImageFont
 from yt import YT
 
 SITE = os.environ.get("SITE_URL", "https://gta6pc-port-tracker.onrender.com/").rstrip("/")
-LIVE_ID = os.environ.get("LIVE_ID", "InzDrrUkxwk")
+from liveid import live_id
+
+LIVE_ID = live_id()
 
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"

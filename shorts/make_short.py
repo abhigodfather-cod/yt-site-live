@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SITE = os.environ.get("SITE_URL", "https://gta6pc-port-tracker.onrender.com/")
-LIVE_ID = os.environ.get("LIVE_ID", "InzDrrUkxwk")
+from liveid import live_id
+
+LIVE_ID = live_id()
 OUT = "out"
 W, H = 1080, 1920
 

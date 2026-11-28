@@ -1,12 +1,15 @@
 name: rescue
 
-# Event-driven safety net — no phone, no cron.
+# Event-driven safety net — no phone, no cron, no human.
 #
 # GitHub silently drops most scheduled ticks on this repo (the 15-min watchdog
 # cron fired once in a day), so a dead encoder could sit dead for hours.
 # Every time a live run ends — hand-off, timeout, runner crash, force-cancel —
-# this fires immediately and runs the same health check the watchdog uses:
-# if YouTube says the ingest is down and nothing is running, it restarts it.
+# this fires immediately and:
+#   1. checks the refresh token (and files an issue if Google killed it)
+#   2. checks ingest health and restarts the encoder
+#   3. rebuilds the broadcast if YouTube ended it
+#   4. refreshes the live title and, when one is due, uploads a Short
 on:
   workflow_run:
     workflows: ["live"]
@@ -15,7 +18,8 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
+  issues: write
 
 concurrency:
   group: rescue
@@ -24,19 +28,57 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Check ingest health
+
+      - name: Token still valid?
+        id: token
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 shorts/token_check.py
+
+      - name: Check ingest health (rebuild if the broadcast ended)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LIVE_ID: ${{ vars.LIVE_ID }}
+          REBROADCAST: "1"
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 shorts/watchdog.py
+
+      - name: Commit the new broadcast id, if any
+        run: |
+          if [ ! -f live_id.txt ]; then exit 0; fi
+          if git diff --quiet -- live_id.txt && git ls-files --error-unmatch live_id.txt >/dev/null 2>&1; then
+            echo "broadcast id unchanged"
+            exit 0
+          fi
+          git config user.name "kratos-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add live_id.txt
+          git commit -m "Point every job at the rebuilt broadcast"
+          git pull --rebase --autostash origin main || true
+          git push
+
       - name: Refresh title numbers
-        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run autometa.yml --repo "$GITHUB_REPOSITORY"
+
+      - name: Queue a Short if one is due
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if python3 shorts/due.py; then
+            gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
+          else
+            echo "no Short due yet"
+          fi

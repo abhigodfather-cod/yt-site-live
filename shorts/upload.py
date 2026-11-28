@@ -6,8 +6,7 @@ Safety rails:
     GitHub can fire the cron and a hand-off tick at the same time;
   * skips if the exact same title is already on the channel.
 """
-import json, os, re, sys
-from datetime import datetime, timezone
+import json, os, sys
 from yt import YT
 
 OUT = "out"
@@ -19,39 +18,8 @@ if dry:
     sys.exit(0)
 
 
-def iso_secs(d):
-    m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?", d or "")
-    if not m:
-        return 0
-    h, mi, s = (float(x) if x else 0 for x in m.groups())
-    return h * 3600 + mi * 60 + s
-
-
-def last_short(yt):
-    """(age_hours, title) of the newest non-live video under 3 minutes, or None."""
-    ch = yt.get("channels", part="contentDetails", mine="true")["items"][0]
-    pl = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    ids = [i["snippet"]["resourceId"]["videoId"]
-           for i in yt.get("playlistItems", part="snippet", playlistId=pl,
-                           maxResults="10")["items"]]
-    vids = yt.get("videos", part="snippet,contentDetails,liveStreamingDetails",
-                  id=",".join(ids))["items"]
-    now = datetime.now(timezone.utc)
-    best = None
-    for v in vids:
-        if v.get("liveStreamingDetails") or iso_secs(
-                v.get("contentDetails", {}).get("duration")) > 180:
-            continue
-        pub = datetime.fromisoformat(
-            v["snippet"]["publishedAt"].replace("Z", "+00:00"))
-        age = (now - pub).total_seconds() / 3600
-        if best is None or age < best[0]:
-            best = (age, v["snippet"]["title"])
-    return best
-
-
 yt = YT()
-prev = last_short(yt)
+prev = yt.recent_short()
 if prev:
     age_h, prev_title = prev
     if age_h < MIN_GAP_H:
