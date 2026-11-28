@@ -4,7 +4,7 @@
 Runs in GitHub Actions (cloud). Nothing executes on the phone.
 Outputs: out/short.mp4, out/thumb.jpg (1280x720), out/meta.json
 """
-import json, os, re, subprocess, sys, textwrap, urllib.request
+import json, os, re, subprocess, sys, textwrap, time, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -85,21 +85,110 @@ def fetch_site():
     asyncio.run(run())
 
 
-def fetch_state():
-    """Authoritative leaderboard numbers = the site's own API (what the cards show)."""
-    req = urllib.request.Request(
-        SITE.rstrip("/") + "/api/state",
-        headers={"User-Agent": "Mozilla/5.0 KratosBot", "Accept": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=60).read())
+def fetch_state(tries=4):
+    """Authoritative leaderboard numbers = the site's own API (what the cards show).
+
+    The site is a free Render instance: it restarts and briefly serves
+    {"portwatch": null}. Retry instead of crashing the whole render.
+    """
+    last = "unknown"
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(
+                SITE.rstrip("/") + "/api/state",
+                headers={"User-Agent": "Mozilla/5.0 KratosBot", "Accept": "application/json"})
+            st = json.loads(urllib.request.urlopen(req, timeout=60).read())
+            if (st.get("portwatch") or {}).get("allRanked"):
+                return st
+            last = "portwatch is null (site warming up)"
+        except Exception as e:
+            last = f"{type(e).__name__}: {e}"
+        print(f"state try {i+1}/{tries} failed: {last}", file=sys.stderr)
+        if i < tries - 1:
+            time.sleep(15 * (i + 1))
+    raise SystemExit(f"/api/state unusable after {tries} tries: {last}")
 
 
 def parse_contenders(state):
     """Leaderboard rows out of /api/state -> [{name, pct}, ...] (top 4)."""
-    ranked = state["portwatch"]["allRanked"]
-    return [{"name": c["name"][:24], "pct": float(c["score"])} for c in ranked[:4]]
+    ranked = (state.get("portwatch") or {}).get("allRanked") or []
+    rows = []
+    for c in ranked[:4]:
+        try:
+            rows.append({"name": str(c["name"])[:24], "pct": float(c["score"])})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return rows
 
 
-def compose(contenders, page_png):
+def build_angles(state, contenders):
+    """Four genuinely different stories, so consecutive Shorts are never the same video."""
+    a = contenders[0]
+    b = contenders[1] if len(contenders) > 1 else None
+    gap = round(a["pct"] - b["pct"], 1) if b else 0.0
+    rem = round(100 - a["pct"], 1)
+    fps = "20 FPS"
+    try:
+        blob = json.dumps((state.get("portwatch") or {}).get("top4") or [])[:4000]
+        m = re.search(r"(\d{2,3})\s*fps", blob, re.I)
+        if m:
+            fps = f"{m.group(1)} FPS"
+    except Exception:
+        pass
+
+    out = [dict(
+        key="leader", kicker="THE PORT RACE",
+        head=f"{a['name'].upper()} IS AT", big=f"{a['pct']:g}%",
+        sub=(f"{gap}% ahead of {b['name']} · {b['pct']:g}%" if b else "nobody else is close"),
+        title=f"GTA 6 on PC: {a['name']} is at {a['pct']:g}% 🔴 #Shorts",
+        lead=f"{a['name']} is at {a['pct']:g}% on the GTA 6 PC port race")]
+
+    if b:
+        out.append(dict(
+            key="gap", kicker="PHOTO FINISH", head="ONLY THIS BETWEEN #1 AND #2",
+            big=f"{gap}%", sub=f"{a['name']} {a['pct']:g}% · {b['name']} {b['pct']:g}%",
+            title=f"GTA 6 PC port: only {gap}% between #1 and #2 🔴 #Shorts",
+            lead=f"Only {gap}% separates #1 from #2 on the GTA 6 PC port race"))
+
+    out.append(dict(
+        key="fps", kicker="IT ACTUALLY RUNS", head="GTA 6 ON PC AT",
+        big=fps, sub="RTX 5070 · no frame generation · no crashes",
+        title=f"GTA 6 is running on PC at {fps} 🔴 #Shorts",
+        lead=f"GTA 6 is running on PC at {fps}"))
+
+    if rem > 0:
+        out.append(dict(
+            key="remain", kicker="THE COUNTDOWN", head="LEFT TO 100% COMPLETE",
+            big=f"{rem}%", sub=f"{a['name']} is at {a['pct']:g}% right now",
+            title=f"GTA 6 PC port: {rem}% left to 100% 🔴 #Shorts",
+            lead=f"The GTA 6 PC port is {rem}% away from 100% complete"))
+    return out
+
+
+def previous_short_title():
+    """Title of the last Short, when credentials are present (render step)."""
+    if not os.environ.get("YT_REFRESH_TOKEN"):
+        return None
+    try:
+        from yt import YT
+        prev = YT().recent_short()
+        return prev[1] if prev else None
+    except Exception as e:
+        print("previous title unavailable:", e, file=sys.stderr)
+        return None
+
+
+def pick_angle(angles, prev_title):
+    """Rotate by 6-hour bucket; never repeat the title of the last Short."""
+    idx = int(time.time() // (6 * 3600)) % len(angles)
+    for k in range(len(angles)):
+        ang = angles[(idx + k) % len(angles)]
+        if not prev_title or ang["title"].strip() != prev_title.strip():
+            return ang
+    return angles[idx]
+
+
+def compose(contenders, page_png, hook):
     img = gradient(W, H)
     d = ImageDraw.Draw(img)
     leader = contenders[0] if contenders else {"name": "THE RACE", "pct": 0.0}
@@ -115,15 +204,11 @@ def compose(contenders, page_png):
     d.text((146, 92), label, font=fb, fill=WHITE)
     d.text((60 + bw + 34, 100), "GTA 6 · PC PORT RACE", font=font(BOLD, 34), fill=MUTED)
 
-    # ---- headline block
-    d.text((60, 196), "THE PORT RACE", font=font(BOLD, 44), fill=(190, 196, 215))
-    name = leader["name"].upper()
-    fn = fit(d, name + " IS AT", font(BOLD, 104), W - 120)
-    d.text((60, 262), name + " IS AT", font=fn, fill=WHITE)
-    d.text((60, 358), f"{leader['pct']:g}%", font=font(BOLD, 214), fill=NEON)
-    if gap is not None and second:
-        line = f"{gap}% ahead of {second['name']} · {second['pct']:g}%"
-        d.text((60, 596), line, font=fit(d, line, font(BOLD, 44), W - 120), fill=WHITE)
+    # ---- headline block (driven by the chosen angle)
+    d.text((60, 196), hook["kicker"], font=font(BOLD, 44), fill=(190, 196, 215))
+    d.text((60, 262), hook["head"], font=fit(d, hook["head"], font(BOLD, 104), W - 120), fill=WHITE)
+    d.text((60, 358), hook["big"], font=fit(d, hook["big"], font(BOLD, 214), W - 130), fill=NEON)
+    d.text((60, 604), hook["sub"], font=fit(d, hook["sub"], font(BOLD, 40), W - 120), fill=WHITE)
 
     # ---- screenshot card (fixed band 700..1260)
     shot = Image.open(page_png).convert("RGB")
@@ -173,11 +258,17 @@ def make_thumb(img, path):
 def main():
     os.makedirs(OUT, exist_ok=True)
     fetch_site()
-    contenders = parse_contenders(fetch_state())
+    state = fetch_state()
+    contenders = parse_contenders(state)
     if not contenders:
         print("No contenders parsed; aborting so we never post junk.", file=sys.stderr)
         return 2
-    img, leader = compose(contenders, f"{OUT}/page.png")
+
+    angles = build_angles(state, contenders)
+    angle = pick_angle(angles, previous_short_title())
+    print(f"angle={angle['key']} title={angle['title']}")
+
+    img, leader = compose(contenders, f"{OUT}/page.png", angle)
     img.save(f"{OUT}/frame.png")
     make_thumb(img, f"{OUT}/thumb.jpg")
 
@@ -192,25 +283,27 @@ def main():
 
     second = contenders[1] if len(contenders) > 1 else None
     gap = round(leader["pct"] - second["pct"], 1) if second else 0
-    title = f"GTA 6 on PC: {leader['name']} is at {leader['pct']:g}% 🔴 #Shorts"
+    title = angle["title"]
     desc = (
-        f"{leader['name']} just hit {leader['pct']:g}% on the GTA 6 PC port race"
-        + (f" — {gap}% ahead of {second['name']} ({second['pct']:g}%)." if second else ".")
+        angle["lead"] + "."
         + "\n\nFull race, live 24/7: https://youtube.com/live/" + LIVE_ID
         + "\n\n"
         + " · ".join(f"{i+1}. {c['name']} {c['pct']:g}%" for i, c in enumerate(contenders[:3]))
-        + "\n\n#GTA6 #GTA6PC #GTA6PCport #shorts"
+        + "\n\nThe tracker watches every public GTA 6 PC port build: render pipeline,"
+          " shaders, menus, world, playable on PC, lighting."
+        + "\n\n#GTA6 #GTA6PC #GTA6PCport #Shorts"
     )
     meta = {
         "title": title[:100],
         "description": desc[:4900],
+        "angle": angle["key"],
         "tags": ["gta 6", "gta 6 pc", "gta 6 pc port", "gta6", "gta vi", leader["name"].lower()],
         "leader": leader,
         "contenders": contenders,
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
     json.dump(meta, open(f"{OUT}/meta.json", "w"), indent=1)
-    print(json.dumps({k: meta[k] for k in ("title", "contenders")}, indent=1))
+    print(json.dumps({k: meta[k] for k in ("title", "angle", "contenders")}, indent=1))
     return 0
 
 

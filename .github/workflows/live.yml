@@ -29,6 +29,10 @@ permissions:
   actions: write
   contents: read
 
+concurrency:
+  group: live-stream
+  cancel-in-progress: false
+
 jobs:
   stream:
     runs-on: ubuntu-latest
