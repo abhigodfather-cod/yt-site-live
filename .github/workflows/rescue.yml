@@ -1,0 +1,42 @@
+name: rescue
+
+# Event-driven safety net — no phone, no cron.
+#
+# GitHub silently drops most scheduled ticks on this repo (the 15-min watchdog
+# cron fired once in a day), so a dead encoder could sit dead for hours.
+# Every time a live run ends — hand-off, timeout, runner crash, force-cancel —
+# this fires immediately and runs the same health check the watchdog uses:
+# if YouTube says the ingest is down and nothing is running, it restarts it.
+on:
+  workflow_run:
+    workflows: ["live"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: rescue
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check ingest health
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LIVE_ID: ${{ vars.LIVE_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 shorts/watchdog.py
+      - name: Refresh title numbers
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run autometa.yml --repo "$GITHUB_REPOSITORY"

@@ -105,8 +105,9 @@ jobs:
           retention-days: 3
 
   # GitHub's cron scheduler silently drops most ticks on low-traffic repos, so
-  # the Shorts factory gets a nudge from a workflow that is always running.
-  # upload.py refuses to post twice inside SHORTS_MIN_GAP_H hours.
+  # the Shorts factory and the title refresh get a nudge from a workflow that
+  # is always running. upload.py refuses to post twice inside SHORTS_MIN_GAP_H
+  # hours, and autometa is a no-op when the numbers have not moved.
   shorts-tick:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -114,4 +115,6 @@ jobs:
       - name: Nudge the Shorts factory
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
+          gh workflow run autometa.yml --repo "$GITHUB_REPOSITORY"
