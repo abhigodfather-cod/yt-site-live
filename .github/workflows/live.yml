@@ -103,3 +103,15 @@ jobs:
           path: /tmp/probe.png
           if-no-files-found: ignore
           retention-days: 3
+
+  # GitHub's cron scheduler silently drops most ticks on low-traffic repos, so
+  # the Shorts factory gets a nudge from a workflow that is always running.
+  # upload.py refuses to post twice inside SHORTS_MIN_GAP_H hours.
+  shorts-tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Nudge the Shorts factory
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run shorts.yml --repo "$GITHUB_REPOSITORY"
