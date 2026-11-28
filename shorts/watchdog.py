@@ -126,7 +126,7 @@ def main():
             return 0
         return restart("public page says offline")
 
-    b = yt_get(tok, f"/liveBroadcasts?part=status,contentDetails&id={LIVE_ID}")["items"][0]
+    b = yt_get(tok, f"/liveBroadcasts?part=status,contentDetails,snippet&id={LIVE_ID}")["items"][0]
     life = b["status"]["lifeCycleStatus"]
     sid = b["contentDetails"]["boundStreamId"]
     st = yt_get(tok, f"/liveStreams?part=status&id={sid}")["items"][0]["status"]

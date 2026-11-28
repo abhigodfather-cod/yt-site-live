@@ -68,13 +68,21 @@ def create(old, dry=False):
     t = tok()
     cd = old.get("contentDetails", {})
     sn = old.get("snippet", {})
+    old_vid = old.get("id")
+    vsn = {}
+    if old_vid:
+        try:
+            vsn = call(t, "/videos", part="snippet", id=old_vid)["items"][0]["snippet"]
+        except (SystemExit, KeyError, IndexError):
+            vsn = {}
     stream = pick_stream(t, cd.get("boundStreamId"))
     start = (datetime.now(timezone.utc) + timedelta(seconds=60)).strftime(
         "%Y-%m-%dT%H:%M:%S.000Z")
     body = {
         "snippet": {
-            "title": sn.get("title") or "GTA 6 PC Port LIVE 24/7 | Tracker",
-            "description": sn.get("description") or "",
+            "title": (vsn.get("title") or sn.get("title")
+                      or "GTA 6 PC Port LIVE 24/7 | Tracker")[:100],
+            "description": vsn.get("description") or sn.get("description") or "",
             "scheduledStartTime": start,
         },
         "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
@@ -104,6 +112,16 @@ def create(old, dry=False):
     except SystemExit as e:
         # enableAutoStart still gets there once the encoder reconnects.
         print("transition skipped:", e)
+    if vsn:
+        keep = {k: vsn[k] for k in
+                ("title", "description", "tags", "categoryId", "defaultLanguage")
+                if vsn.get(k)}
+        keep["title"] = keep.get("title", body["snippet"]["title"])[:100]
+        try:
+            call(t, "/videos", "PUT", {"id": vid, "snippet": keep}, part="snippet")
+            print("carried over description +", len(keep.get("tags", [])), "tags")
+        except SystemExit as e:
+            print("snippet carry-over failed:", e)
     remember(vid)
     print("live_id.txt ->", vid)
     print(f"https://youtube.com/live/{vid}")
