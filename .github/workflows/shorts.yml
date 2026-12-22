@@ -8,6 +8,10 @@ on:
         description: "Render only, do not upload"
         type: boolean
         default: false
+      min_gap_h:
+        description: "Minimum hours since last Short (0 = force upload)"
+        required: false
+        default: "5"
   schedule:
     - cron: "17 2,8,14,20 * * *"   # 4 Shorts/day
 
@@ -46,6 +50,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          SHORTS_MIN_GAP_H: ${{ inputs.min_gap_h || '5' }}
         run: python shorts/make_short.py
 
       - name: Upload
@@ -54,6 +59,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          SHORTS_MIN_GAP_H: ${{ inputs.min_gap_h || '5' }}
         run: python shorts/upload.py
 
       - uses: actions/upload-artifact@v4
