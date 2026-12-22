@@ -15,9 +15,8 @@ if [ -n "$PRIMARY_URL" ]; then
 fi
 
 PORT=3000 nohup node tracker/server.js >/tmp/tracker.log 2>&1 &
-for _ in $(seq 1 30); do
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 2 "http://127.0.0.1:3000/api/state" || echo "000")
-  if [ "$code" = "200" ]; then
+for _ in $(seq 1 60); do
+  if curl -s --max-time 2 "http://127.0.0.1:3000/api/state" | grep -q '"allRanked":\['; then
     echo "Built-in tracker ready at http://127.0.0.1:3000/" >&2
     echo "http://127.0.0.1:3000/"
     exit 0
