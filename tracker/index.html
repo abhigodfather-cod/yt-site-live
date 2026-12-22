@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06070d">
+  <title>GTA6PC PORT | GTA 6 PC PORT RACE · LIVE TRACKER 24/7</title>
+  <meta name="description" content="Real-time 24/7 tracker for GTA 6 PC port repositories, PortWatch VI rankings, FPS & shader telemetry, and live race timeline.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GTA6PC PORT">
+  <meta property="og:title" content="GTA6PC PORT | Who Gets GTA 6 on PC First? · Live 24/7 Race Tracker">
+  <meta property="og:description" content="Live PortWatch VI rankings, merged PR velocity, Race Timeline, FPS & shader milestones synced every 30s.">
+  <meta property="og:url" content="https://gta6pc-port-tracker.onrender.com/">
+  <meta property="og:image" content="https://gta6pc-port-tracker.onrender.com/images/gta6-poster.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GTA6PC PORT | Live 24/7 Race Tracker">
+  <meta name="twitter:description" content="Track top GTA 6 PC port contenders, FPS, shader compilation & PortWatch VI scores live.">
+  <meta name="twitter:image" content="https://gta6pc-port-tracker.onrender.com/images/gta6-poster.webp">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="images/gta6pc-avatar.svg">
+</head>
+<body>
+  <div id="stream-canvas">
+    <!-- Atmospheric GTA 6 Layered Poster Backdrop + Cyber Grid -->
+    <div class="poster-backdrop" aria-hidden="true">
+      <img src="images/gta6-poster.webp" alt="" class="poster-img is-active" id="poster-img-a" fetchpriority="high" width="1920" height="1080">
+      <img src="images/cards/card-4.webp" alt="" class="poster-img" id="poster-img-b" width="1920" height="1080">
+      <div class="poster-vignette"></div>
+      <div class="poster-cyber-grid"></div>
+    </div>
+
+    <!-- Laser Scan Sweep triggered on every 30s Git/PortWatch Sync -->
+    <div class="scan-beam-overlay" id="scan-beam-overlay" aria-hidden="true"></div>
+    <!-- Fireworks & Gold Confetti Overlay Canvas (Idle until 100% Victory Mode) -->
+    <canvas id="victory-fx-canvas" class="victory-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Wopo-Style Light Frosted Glass Broadcast Notification Overlay -->
+    <section class="wopo-alert-overlay" id="wopo-alert-overlay" aria-live="polite" aria-hidden="true">
+      <div class="wopo-alert-stage">
+        <div class="wopo-eyebrow-row">
+          <span class="wopo-repo-pill" id="wopo-repo-pill">XCL</span>
+          <span class="wopo-eyebrow-text" id="wopo-eyebrow-text">NEW PULL REQUEST</span>
+        </div>
+
+        <h2 class="wopo-giant-headline" id="wopo-giant-headline">NEW PR</h2>
+
+        <div class="wopo-detail-row">
+          <div class="wopo-big-num" id="wopo-big-num">#1988</div>
+          <div class="wopo-detail-title" id="wopo-detail-title">Loading live pull request details...</div>
+        </div>
+
+        <div class="wopo-footer-row">
+          <img src="images/gta6pc-avatar.svg" alt="" class="wopo-author-avatar" id="wopo-author-avatar" width="40" height="40">
+          <span class="wopo-author-name" id="wopo-author-name">contributor</span>
+          <div class="wopo-stats-group" id="wopo-stats-group"></div>
+        </div>
+      </div>
+
+      <div class="wopo-bottom-bar">
+        <span class="wopo-source-handle" id="wopo-source-handle">@GTA6PCPort · Live Sync</span>
+        <button type="button" class="wopo-dismiss-btn" id="wopo-dismiss-btn" aria-label="Dismiss notification">✕ Dismiss</button>
+      </div>
+      <div class="wopo-progress-track">
+        <div class="wopo-progress-fill" id="wopo-progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Top Status Header -->
+    <header class="top-bar">
+      <div class="channel-brand">
+        <img src="images/gta6pc-avatar.svg" alt="GTA6PC PORT Avatar" class="channel-avatar" width="46" height="46">
+        <div class="channel-info">
+          <span class="channel-name" id="channel-name">GTA6PC PORT</span>
+          <span class="channel-sub" id="channel-sub">GTA 6 PC PORT RACE · LIVE TRACKER 24/7</span>
+        </div>
+      </div>
+
+      <div class="top-center-stack" id="support-wrapper">
+        <div class="wanted-goal-pill">
+          <div class="wanted-left">
+            <span class="wanted-cup" aria-hidden="true">☕</span>
+            <span class="wanted-label" id="wanted-label-text">Wanted Level: Broke</span>
+            <span class="wanted-stars" id="wanted-stars" aria-label="4 out of 5 stars">
+              <span class="star lit">★</span><span class="star lit">★</span><span class="star lit">★</span><span class="star lit">★</span><span class="star">★</span>
+            </span>
+          </div>
+          <span class="goal-pct" id="goal-pct-text">3% of $150 Goal</span>
+        </div>
+        <a href="https://ko-fi.com/gta6pcport" target="_blank" rel="noopener noreferrer" class="kofi-pill-btn" id="kofi-btn">
+          <span class="kofi-icon" aria-hidden="true">☕</span>
+          <span id="kofi-btn-text">Support at Ko-fi.com/gta6pcport</span>
+        </a>
+      </div>
+
+      <div class="top-right-status">
+        <!-- 30s Live Sync Radar Countdown Ring -->
+        <div class="sync-pill radar-pill">
+          <div class="radar-ring-wrap" aria-hidden="true">
+            <svg class="radar-svg" viewBox="0 0 32 32">
+              <circle class="radar-track" cx="16" cy="16" r="12" />
+              <circle class="radar-arc" id="sync-radar-arc" cx="16" cy="16" r="12" />
+            </svg>
+            <span class="radar-sec" id="sync-radar-sec">30</span>
+          </div>
+          <div class="sync-text-col">
+            <div class="sync-top">
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span id="sync-status-ago">Checked 0s ago</span>
+            </div>
+            <div class="sync-utc" id="sync-status-utc">NEXT SCAN 30s · 00:00:00 UTC</div>
+          </div>
+        </div>
+        <div class="live-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>LIVE</span>
+        </div>
+        <div class="web-quick-actions" aria-label="Interactive controls">
+          <a href="https://www.youtube.com/watch?v=InzDrrUkxwk" target="_blank" rel="noopener noreferrer" class="quick-pill-btn live-stream-link" id="btn-watch-stream" title="Watch Live Stream on YouTube">🔴 Watch Live</a>
+          <button type="button" class="quick-pill-btn" id="btn-all-builds" title="All Contenders, Nuked Archive &amp; Compare">📊 All Builds</button>
+          <a href="/remote" class="quick-pill-btn" title="Mobile Remote Control Deck">📱 Remote</a>
+          <button type="button" class="quick-pill-btn" id="btn-theme-cycle" title="Switch HUD Theme">🎨 Neon</button>
+          <button type="button" class="quick-icon-btn" id="btn-notify-toggle" title="Browser #1 Notifications">🔔</button>
+          <button type="button" class="quick-icon-btn" id="btn-fullscreen" title="Fullscreen (F)">⛶</button>
+        </div>
+        <button type="button" class="settings-gear-btn" id="settings-gear-btn" title="Settings (S)" aria-label="Open settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="hero-titles">
+        <h1>WHO GETS <span class="gta-accent">GTA 6</span> ON PC FIRST?</h1>
+        <div class="victory-hero-badge" id="victory-hero-badge" hidden>🏆 MISSION PASSED · 100.0% COMPLETE ON PC!</div>
+        <p class="hero-subtitle">
+          <span>Top 4 PortWatch VI contenders ·</span>
+          <span class="highlight-green">live git &amp; portwatch-vi.xyz sync every 30s</span>
+        </p>
+      </div>
+
+      <div class="stream-metrics">
+        <button type="button" class="metric-pill" id="pill-watching-btn" title="Click to connect YouTube Live URL">
+          <div class="metric-pill-inner">
+            <span class="tag">👀 WATCHING</span>
+            <span class="val-wrap">
+              <span class="val" id="metric-watching">1</span>
+              <span class="metric-delta-spark" id="watching-delta-spark"></span>
+            </span>
+            <span class="goal" id="metric-watching-goal">NEXT GOAL: 5</span>
+          </div>
+          <div class="metric-progress-track">
+            <div class="metric-progress-fill pink" id="metric-watching-bar" style="--fill: 20%"></div>
+          </div>
+        </button>
+
+        <button type="button" class="metric-pill" id="pill-subs-btn" title="Click to connect YouTube Live URL">
+          <div class="metric-pill-inner">
+            <span class="tag" id="metric-subs-label">⚡ SUBS → 25</span>
+            <span class="val-wrap">
+              <span class="val" id="metric-subs">16</span>
+              <span class="metric-delta-spark" id="subs-delta-spark"></span>
+            </span>
+            <span class="goal" id="metric-subs-goal">9 TO GO</span>
+          </div>
+          <div class="metric-progress-track">
+            <div class="metric-progress-fill amber" id="metric-subs-bar" style="--fill: 64%"></div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Futuristic Race Duel & 6-Stage Evolution Telemetry Strip -->
+    <section class="race-telemetry-strip" aria-label="Race gap duel and PortWatch stage roadmap">
+      <div class="duel-gap-widget" id="duel-gap-widget">
+        <div class="duel-side left">
+          <span class="duel-rank">#1</span>
+          <span class="duel-name" id="duel-left-name">suri</span>
+          <span class="duel-score" id="duel-left-score">61.0%</span>
+        </div>
+        <div class="duel-meter">
+          <div class="duel-bar-bg">
+            <div class="duel-bar-fill-left" id="duel-bar-left" style="inline-size: 52%;"></div>
+            <div class="duel-bar-fill-right" id="duel-bar-right" style="inline-size: 48%;"></div>
+          </div>
+          <span class="duel-gap-badge" id="duel-gap-badge">GAP 4.7% · RACE LIVE</span>
+        </div>
+        <div class="duel-side right">
+          <span class="duel-score" id="duel-right-score">56.3%</span>
+          <span class="duel-name" id="duel-right-name">VIctory</span>
+          <span class="duel-rank">#2</span>
+        </div>
+      </div>
+
+      <div class="evolution-track-widget" id="evolution-track-widget">
+        <span class="evo-prefix">ROAD TO PC</span>
+        <div class="evo-nodes" id="evo-nodes">
+          <span class="evo-node reached">LOADS</span>
+          <span class="evo-node reached">BOOTS</span>
+          <span class="evo-node reached">MENUS</span>
+          <span class="evo-node active">IN-GAME</span>
+          <span class="evo-node next">LIGHTING</span>
+          <span class="evo-node">PLAYABLE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Broadcast Grid -->
+    <div class="dashboard-grid">
+      <div class="left-stage">
+        <section class="merges-chart-panel" aria-label="Merges per hour chart">
+          <div class="chart-top-row">
+            <div class="chart-title-group">
+              <span class="rocket-icon" aria-hidden="true">🚀</span>
+              <h2 id="chart-main-title">MERGES PER HOUR</h2>
+              <span class="chart-desc" id="chart-main-desc">merged PRs per hour · last 12h + velocity curve</span>
+            </div>
+            <div class="chart-right-tools">
+              <div class="chart-mode-tabs" role="tablist" aria-label="Chart view">
+                <button type="button" class="chart-tab-btn active" data-chart-mode="merges" role="tab">12H MERGES</button>
+                <button type="button" class="chart-tab-btn" data-chart-mode="race" role="tab">RACE LINE</button>
+              </div>
+              <div class="telemetry-spotlight-pill" id="telemetry-spotlight-pill">
+                <span class="spot-dot" aria-hidden="true"></span>
+                <span id="telemetry-spotlight-text">FASTEST 12H: syncing live telemetry...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-body-row">
+            <div class="chart-bars-stage">
+              <svg class="chart-trend-svg" id="chart-trend-svg" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <svg class="chart-race-svg" id="chart-race-svg" viewBox="0 0 600 100" preserveAspectRatio="none" style="display:none;" aria-hidden="true"></svg>
+              <div class="chart-bars-wrap" id="chart-bars-wrap"></div>
+            </div>
+            <div class="chart-totals">
+              <div class="tot-row victory">
+                <span class="tot-name">VICTORY</span>
+                <span class="tot-val" id="tot-val-victory">0</span>
+              </div>
+              <div class="tot-row xcl">
+                <span class="tot-name">XCL</span>
+                <span class="tot-val" id="tot-val-xcl">0</span>
+              </div>
+              <div class="tot-sub">PRs merged in 12h</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Top-4 PortWatch Contender Cards (Rockstar excluded) -->
+        <main class="cards-grid-4" id="competitor-cards-container" aria-label="Top 4 GTA 6 PC port contenders">
+          <article class="competitor-card rank-1-card">
+            <div class="card-loading">Syncing live git &amp; portwatch-vi.xyz telemetry...</div>
+          </article>
+        </main>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="right-sidebar">
+        <section class="activity-card" aria-label="Latest Git and GitHub PR activity">
+          <div class="activity-header">
+            <h2>LATEST ACTIVITY</h2>
+            <span class="activity-sub" id="activity-source-tag">live git sync</span>
+          </div>
+          <div class="activity-feed-list" id="activity-feed-list"></div>
+          <!-- Live Modified-File Commit Terminal Strip -->
+          <div class="code-pulse-terminal" id="code-pulse-terminal" aria-live="off">
+            <span class="pulse-prompt">&gt;_ GIT</span>
+            <span class="pulse-repo" id="pulse-repo">VIctory</span>
+            <span class="pulse-sha" id="pulse-sha">syncing</span>
+            <span class="pulse-file" id="pulse-file">scanning modified shaders &amp; kernel files...</span>
+            <span class="pulse-diff" id="pulse-diff"></span>
+          </div>
+        </section>
+
+        <!-- Chat Prediction & Live Vote Bar -->
+        <section class="chat-poll-card" aria-label="Live race prediction poll">
+          <div class="poll-top">
+            <span class="poll-title">💬 RACE PREDICTION · !vote</span>
+            <span class="poll-meta" id="poll-meta-text">CLICK OR CHAT TO VOTE</span>
+          </div>
+          <div class="poll-options-row" id="poll-options-row"></div>
+        </section>
+
+        <section class="now-playing-card" aria-label="Now playing music">
+          <div class="now-playing-top">
+            <span class="now-playing-tag">
+              <span class="music-pill" aria-hidden="true">🎵</span>
+              NOW PLAYING · [NCS]
+            </span>
+            <div class="audio-controls">
+              <button type="button" class="audio-btn" id="audio-play-btn" title="Play/Pause" aria-label="Play or pause music">▶</button>
+              <button type="button" class="audio-btn" id="audio-next-btn" title="Next Track" aria-label="Next track">⏭</button>
+              <button type="button" class="audio-btn" id="audio-mute-btn" title="Mute/Unmute" aria-label="Mute or unmute music">🔊</button>
+            </div>
+          </div>
+          <div class="now-playing-track" id="now-playing-title">Warriyo - Mortals (feat. Laura Brehm)</div>
+          <canvas class="audio-spectrum-canvas" id="audio-spectrum-canvas" width="360" height="20" aria-hidden="true"></canvas>
+        </section>
+
+        <section class="watching-from-card" aria-label="Viewers by country">
+          <svg class="world-map-svg" viewBox="0 0 360 120" aria-hidden="true">
+            <path class="map-land" d="M35,28 L88,22 L106,36 L82,58 L62,56 L42,42 Z M80,62 L104,68 L112,92 L95,112 L82,96 Z M155,22 L202,18 L216,38 L194,48 L158,44 Z M158,48 L196,52 L204,88 L178,104 L162,82 Z M206,24 L298,20 L318,46 L282,68 L236,64 L214,48 Z M282,78 L322,82 L318,106 L288,104 Z" />
+            <g id="world-map-dots"></g>
+          </svg>
+          <div class="watching-from-head">
+            <div class="watching-from-title">WATCHING FROM 🌐</div>
+            <div class="watching-from-sub" id="watching-from-sub">12 COUNTRIES · 14 VIEWERS</div>
+          </div>
+          <div class="countries-grid" id="countries-grid"></div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Bottom Breaking News Marquee Ticker -->
+    <footer class="bottom-ticker-bar">
+      <div class="ticker-badges">
+        <span class="ticker-badge-main">GTA6PC PORT</span>
+        <span class="ticker-badge-sub">LIVE</span>
+      </div>
+      <div class="ticker-viewport">
+        <div class="ticker-content-track" id="ticker-track"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native <dialog> Settings Modal (No GitHub Token Needed!) -->
+  <dialog class="settings-dialog" id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="settings-modal">
+      <div class="modal-header">
+        <h2 id="settings-dialog-title">Tracker, Live Sync &amp; YouTube Settings</h2>
+        <button type="button" class="modal-x-btn" id="modal-close-x" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="setting-youtube-url">YouTube Live Stream URL (Syncs Watching, Subs &amp; Chat !vote)</label>
+        <div class="input-row">
+          <input type="text" id="setting-youtube-url" placeholder="https://www.youtube.com/live/..." autocomplete="off">
+          <button type="button" class="btn-test-alert" id="btn-test-youtube">📡 Connect</button>
+        </div>
+        <div class="field-hint" id="youtube-status-hint">Live git &amp; portwatch-vi.xyz sync run automatically without any GitHub token.</div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="setting-channel-name">Channel Name</label>
+          <input type="text" id="setting-channel-name" placeholder="GTA6PC PORT">
+        </div>
+        <div class="form-group">
+          <label for="setting-channel-sub">Channel Subtitle</label>
+          <input type="text" id="setting-channel-sub" placeholder="GTA 6 PC PORT RACE · LIVE TRACKER 24/7">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="setting-support-label">Support Pill Text</label>
+          <input type="text" id="setting-support-label" placeholder="Support at Ko-fi.com/gta6pcport">
+        </div>
+        <div class="form-group">
+          <label for="setting-support-url">Support URL</label>
+          <input type="text" id="setting-support-url" placeholder="https://ko-fi.com/gta6pcport">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label for="setting-wanted-label">Wanted Level Text</label>
+          <input type="text" id="setting-wanted-label" placeholder="Wanted Level: Broke">
+        </div>
+        <div class="form-group">
+          <label for="setting-goal-pct">Goal Text</label>
+          <input type="text" id="setting-goal-pct" placeholder="3% of $150 Goal">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="setting-discord-webhook">Discord Webhook URL (Auto-Posts #1 Changes, Top-4 Entries &amp; Merged PRs)</label>
+        <div class="input-row">
+          <input type="text" id="setting-discord-webhook" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+          <button type="button" class="btn-test-alert" id="btn-test-discord">📣 Test</button>
+        </div>
+        <div class="field-hint" id="discord-status-hint">Stored safely on server only (never sent publicly).</div>
+      </div>
+
+      <div class="form-checkbox-row">
+        <label><input type="checkbox" id="setting-show-support" checked> Show Support &amp; Wanted Bar</label>
+        <label><input type="checkbox" id="setting-sound-alerts" checked> Enable Sound Alerts (Newcomer / #1 / PR)</label>
+        <label><input type="checkbox" id="setting-voice-alerts"> Enable Voice News Anchor (TTS)</label>
+      </div>
+
+      <div class="form-group">
+        <label>Notification Previews &amp; OBS Broadcast Tools</label>
+        <div class="btn-row">
+          <button type="button" class="btn-test-alert" id="btn-force-sync">🔄 Sync Now</button>
+          <button type="button" class="btn-test-alert" id="btn-test-pr">🚀 Test NEW PR</button>
+          <button type="button" class="btn-test-alert" id="btn-test-merged">⚡ Test MERGED</button>
+          <button type="button" class="btn-test-alert" id="btn-test-leader">👑 Test NEW #1</button>
+          <button type="button" class="btn-test-alert" id="btn-test-newcomer">✨ Test NEW ENTRY</button>
+          <button type="button" class="btn-test-alert" id="btn-test-victory">🏆 Test 100% Finale</button>
+          <button type="button" class="btn-test-alert" id="btn-test-recap">⏱️ Test RECAP</button>
+          <button type="button" class="btn-test-alert" id="btn-copy-obs">📋 Copy OBS URL</button>
+          <button type="button" class="btn-test-alert" id="btn-open-obs">🖥️ Open OBS 1080p</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="setting-admin-password">Admin Password (Required to Save Settings, Sync Now, or Connect YouTube)</label>
+        <input type="password" id="setting-admin-password" placeholder="Enter admin password" autocomplete="current-password">
+        <div class="auth-status-msg" id="settings-auth-status" aria-live="polite"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modal-close-btn">Cancel</button>
+        <button type="button" class="btn-primary" id="modal-save-btn">Save &amp; Apply</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- All Contenders, Nuked Archive & Side-by-Side Compare Modal (Web Interactive Mode) -->
+  <dialog class="builds-dialog" id="builds-dialog" closedby="any" aria-labelledby="builds-dialog-title">
+    <div class="builds-modal">
+      <div class="modal-header">
+        <h2 id="builds-dialog-title">All PortWatch VI Contenders &amp; Side-by-Side Compare</h2>
+        <button type="button" class="modal-x-btn" id="builds-close-x" aria-label="Close">✕</button>
+      </div>
+      <div class="builds-filter-row" id="builds-filter-row">
+        <button type="button" class="builds-filter-btn active" data-filter="all">All Ranked</button>
+        <button type="button" class="builds-filter-btn" data-filter="public">Public Git</button>
+        <button type="button" class="builds-filter-btn" data-filter="private">Private Builds</button>
+        <button type="button" class="builds-filter-btn" data-filter="nuked">DMCA / Offline Archive</button>
+        <button type="button" class="builds-filter-btn" data-filter="compare">⚔️ Compare Two</button>
+      </div>
+      <div class="builds-modal-body" id="builds-modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Contender Inspect Detail Modal (Web Interactive Mode) -->
+  <dialog class="builds-dialog" id="detail-dialog" closedby="any" aria-labelledby="detail-dialog-title">
+    <div class="builds-modal">
+      <div class="modal-header">
+        <h2 id="detail-dialog-title">Contender Build Telemetry</h2>
+        <button type="button" class="modal-x-btn" id="detail-close-x" aria-label="Close">✕</button>
+      </div>
+      <div id="detail-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script src="js/chart.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

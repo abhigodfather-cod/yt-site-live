@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#06070d">
+  <title>GTA6PC PORT · Phone Remote</title>
+  <link rel="icon" type="image/svg+xml" href="images/gta6pc-avatar.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #06070d;
+      --card: rgba(14, 18, 34, 0.92);
+      --border: rgba(34, 211, 238, 0.24);
+      --pink: #ff2a85;
+      --cyan: #22d3ee;
+      --gold: #facc15;
+      --green: #22c55e;
+      --orange: #fb923c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 42, 133, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-block-size: 100dvh;
+      padding: 14px 14px 36px;
+    }
+    .wrap {
+      max-inline-size: 560px;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand img {
+      inline-size: 38px;
+      block-size: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--pink);
+    }
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+    .brand p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+    }
+    .nav-link {
+      text-decoration: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .stat-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .stat-chip.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .stat-chip.warn { border-color: rgba(250, 204, 21, 0.5); color: #fde047; }
+    .standings-mini {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .rank-mini {
+      background: rgba(5, 8, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .rank-mini strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-mini span {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    button, input[type="text"], input[type="url"], input[type="password"] {
+      font: inherit;
+    }
+    .btn {
+      min-block-size: 46px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff2a85, #ec4899);
+      border-color: rgba(255, 118, 178, 0.6);
+    }
+    .btn.cyan {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #a5f3fc;
+    }
+    .btn.gold {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+    }
+    .btn.full { grid-column: 1 / -1; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .field input {
+      min-block-size: 42px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(4, 7, 15, 0.9);
+      color: #ffffff;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toast {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      min-block-size: 18px;
+      color: #86efac;
+    }
+    .toast.err { color: #fda4af; }
+    .hidden { display: none !important; }
+    .mono-copy {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px dashed rgba(34, 211, 238, 0.4);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      color: #67e8f9;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="images/gta6pc-avatar.svg" alt="GTA6PC PORT">
+        <div>
+          <h1>PHONE REMOTE</h1>
+          <p id="remote-subtitle">Live OBS &amp; Stream Control</p>
+        </div>
+      </div>
+      <a href="/" class="nav-link">← Dashboard</a>
+    </header>
+
+    <section class="card" id="login-card">
+      <div class="card-title"><span>🔐 UNLOCK REMOTE</span></div>
+      <div class="field">
+        <label for="remote-pass">Admin Password</label>
+        <input type="password" id="remote-pass" placeholder="Enter admin password" autocomplete="current-password">
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="remember-pass" checked>
+        <span>Remember on this device</span>
+      </label>
+      <button type="button" class="btn primary" id="btn-unlock">🔓 Unlock Stream Controls</button>
+      <div class="toast" id="login-toast"></div>
+    </section>
+
+    <div id="remote-deck" class="wrap hidden">
+      <section class="card">
+        <div class="card-title">
+          <span>📡 LIVE STATUS</span>
+          <span class="toast" id="action-toast"></span>
+        </div>
+        <div class="pill-row">
+          <span class="stat-chip ok" id="chip-health">● ONLINE</span>
+          <span class="stat-chip" id="chip-clients">0 OBS/Viewers</span>
+          <span class="stat-chip" id="chip-persist">Storage: checking</span>
+          <span class="stat-chip" id="chip-checked">Sync: --</span>
+        </div>
+        <div class="standings-mini" id="remote-standings"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>🎛 ONE-TAP OBS CONTROLS</span></div>
+        <div class="btn-grid">
+          <button type="button" class="btn primary full" id="btn-sync-now">🔄 Sync PortWatch &amp; Git Now</button>
+          <button type="button" class="btn cyan" id="btn-obs-race">📈 OBS: RACE LINE</button>
+          <button type="button" class="btn cyan" id="btn-obs-merges">📊 OBS: 12H MERGES</button>
+          <button type="button" class="btn gold" id="btn-obs-theme">🎨 Cycle HUD Theme</button>
+          <button type="button" class="btn gold" id="btn-obs-leader">👑 Test #1 Alert</button>
+          <button type="button" class="btn gold" id="btn-obs-victory">🏆 Preview 100% Finale</button>
+          <button type="button" class="btn cyan" id="btn-autopilot-on">🤖 Auto-Pilot: ON</button>
+          <button type="button" class="btn" id="btn-autopilot-off">⏸ Auto-Pilot: OFF</button>
+          <button type="button" class="btn" id="btn-audio-play">⏯ Play / Pause Music</button>
+          <button type="button" class="btn" id="btn-audio-next">⏭ Next Track</button>
+          <button type="button" class="btn" id="btn-audio-mute">🔊 Mute / Unmute</button>
+          <button type="button" class="btn gold" id="btn-discord-recap">📊 Post Top-4 Discord</button>
+          <button type="button" class="btn full" id="btn-obs-reload">🔁 Reload Connected OBS Screens</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>🚨 SEND BREAKING BANNER TO OBS</span></div>
+        <div class="btn-grid">
+          <div class="field">
+            <label for="alert-headline">Headline</label>
+            <input type="text" id="alert-headline" value="BREAKING!" maxlength="24">
+          </div>
+          <div class="field">
+            <label for="alert-tag">Big Stat / Tag</label>
+            <input type="text" id="alert-tag" value="LIVE" maxlength="16">
+          </div>
+        </div>
+        <div class="field">
+          <label for="alert-message">Announcement Message</label>
+          <input type="text" id="alert-message" placeholder="e.g. ZETTROX just pushed a huge FPS optimization!" maxlength="140">
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="alert-discord">
+          <span>Also post to Discord Webhook</span>
+        </label>
+        <button type="button" class="btn primary" id="btn-send-banner">📣 Broadcast On Stream Now</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>📺 STREAM &amp; CONFIG</span></div>
+        <div class="field">
+          <label for="cfg-yt">YouTube Live Video URL</label>
+          <input type="url" id="cfg-yt" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+        <div class="field">
+          <label for="cfg-wanted">Top Bar Wanted Badge</label>
+          <input type="text" id="cfg-wanted" placeholder="Wanted Level: Broke">
+        </div>
+        <div class="field">
+          <label for="cfg-goal">Goal Text</label>
+          <input type="text" id="cfg-goal" placeholder="3% of $150 Goal">
+        </div>
+        <div class="field">
+          <label for="cfg-discord">Discord Webhook (optional, leaves existing if blank)</label>
+          <input type="url" id="cfg-discord" placeholder="https://discord.com/api/webhooks/...">
+        </div>
+        <div class="btn-grid">
+          <button type="button" class="btn cyan" id="btn-save-cfg">💾 Save Config</button>
+          <button type="button" class="btn" id="btn-test-wh">🔔 Test Discord</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>🛡️ 24/7 RENDER KEEP-ALIVE &amp; HISTORY BACKUP</span></div>
+        <p style="font-size:12px; color:var(--muted); line-height:1.45;">
+          1. To prevent Render Free from sleeping after 15 min idle, add a free 10-min monitor on <b>UptimeRobot</b> or <b>cron-job.org</b> pinging:
+        </p>
+        <div class="mono-copy" id="health-url-box"></div>
+        <p style="font-size:12px; color:var(--muted); line-height:1.45;" id="gist-hint">
+          2. To keep 7-day Race Timeline history &amp; poll votes forever across deploys, add <code>GIST_ID</code> and <code>GITHUB_TOKEN</code> in Render → Environment.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const loginCard = document.getElementById('login-card');
+      const deck = document.getElementById('remote-deck');
+      const passInput = document.getElementById('remote-pass');
+      const rememberChk = document.getElementById('remember-pass');
+      const loginToast = document.getElementById('login-toast');
+      const actionToast = document.getElementById('action-toast');
+      const healthUrlBox = document.getElementById('health-url-box');
+      if (healthUrlBox) healthUrlBox.textContent = `${window.location.origin}/api/health`;
+
+      let adminPass = localStorage.getItem('gta6_remote_pass') || sessionStorage.getItem('gta6_admin_pass') || '';
+
+      function setActionMsg(msg, isErr = false) {
+        actionToast.textContent = msg || '';
+        actionToast.className = isErr ? 'toast err' : 'toast';
+      }
+
+      async function verifyPass(candidate) {
+        const res = await fetch('/api/auth-check', {
+          method: 'POST',
+          headers: { 'X-Admin-Password': candidate }
+        });
+        return res.ok;
+      }
+
+      async function unlock(candidate, savePref = true) {
+        loginToast.textContent = 'Checking...';
+        loginToast.className = 'toast';
+        const ok = await verifyPass(candidate).catch(() => false);
+        if (!ok) {
+          loginToast.textContent = 'Wrong admin password.';
+          loginToast.className = 'toast err';
+          localStorage.removeItem('gta6_remote_pass');
+          sessionStorage.removeItem('gta6_admin_pass');
+          return;
+        }
+        adminPass = candidate;
+        sessionStorage.setItem('gta6_admin_pass', candidate);
+        if (savePref) localStorage.setItem('gta6_remote_pass', candidate);
+        else localStorage.removeItem('gta6_remote_pass');
+        loginCard.classList.add('hidden');
+        deck.classList.remove('hidden');
+        refreshStatus();
+      }
+
+      async function refreshStatus() {
+        try {
+          const [stRes, hRes] = await Promise.all([fetch('/api/state'), fetch('/api/health')]);
+          if (hRes.ok) {
+            const h = await hRes.json();
+            document.getElementById('chip-clients').textContent = `${h.sseClients ?? 0} Live Screens`;
+            const pChip = document.getElementById('chip-persist');
+            if (h.persistence === 'github-gist') {
+              pChip.textContent = 'Backup: GitHub Gist ✓';
+              pChip.className = 'stat-chip ok';
+            } else {
+              pChip.textContent = 'Backup: Local Only';
+              pChip.className = 'stat-chip warn';
+            }
+          }
+          if (stRes.ok) {
+            const s = await stRes.json();
+            const ago = s.checkedAt ? Math.max(0, Math.round((Date.now() - new Date(s.checkedAt).getTime()) / 1000)) : 0;
+            document.getElementById('chip-checked').textContent = `Sync: ${ago}s ago`;
+            const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const top4 = s.portwatch?.top4 || [];
+            document.getElementById('remote-standings').innerHTML = top4.map((e, i) => `
+              <div class="rank-mini">
+                <strong>#${i + 1} ${esc(e.name)}</strong>
+                <span>${Number(e.score || 0).toFixed(1)}%</span>
+              </div>
+            `).join('');
+            if (s.config) {
+              document.getElementById('cfg-yt').value = s.config.youtubeUrl || '';
+              document.getElementById('cfg-wanted').value = s.config.wantedLabel || '';
+              document.getElementById('cfg-goal').value = s.config.goalPctText || '';
+            }
+          }
+        } catch (e) { /* ignore transient fetch error */ }
+      }
+
+      async function sendCommand(payload) {
+        setActionMsg('Sending...');
+        const res = await fetch('/api/remote-command', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Password': adminPass
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setActionMsg(data.error || 'Command failed', true);
+          return;
+        }
+        setActionMsg(`Sent to ${data.deliveredTo ?? 0} screen(s) ✓`);
+      }
+
+      document.getElementById('btn-unlock').addEventListener('click', () => unlock(passInput.value, rememberChk.checked));
+      passInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(passInput.value, rememberChk.checked); });
+
+      document.getElementById('btn-sync-now').addEventListener('click', async () => {
+        setActionMsg('Syncing...');
+        const res = await fetch('/api/sync', { method: 'POST', headers: { 'X-Admin-Password': adminPass } });
+        setActionMsg(res.ok ? 'Synced live ✓' : 'Sync failed', !res.ok);
+        refreshStatus();
+      });
+
+      document.getElementById('btn-obs-race').addEventListener('click', () => sendCommand({ action: 'chartMode', mode: 'race' }));
+      document.getElementById('btn-obs-merges').addEventListener('click', () => sendCommand({ action: 'chartMode', mode: 'merges' }));
+      document.getElementById('btn-obs-theme').addEventListener('click', () => sendCommand({ action: 'cycleTheme' }));
+      document.getElementById('btn-autopilot-on').addEventListener('click', () => sendCommand({ action: 'setAutoPilot', enabled: true }));
+      document.getElementById('btn-autopilot-off').addEventListener('click', () => sendCommand({ action: 'setAutoPilot', enabled: false }));
+      document.getElementById('btn-audio-play').addEventListener('click', () => sendCommand({ action: 'audioCommand', command: 'playPause' }));
+      document.getElementById('btn-audio-next').addEventListener('click', () => sendCommand({ action: 'audioCommand', command: 'next' }));
+      document.getElementById('btn-audio-mute').addEventListener('click', () => sendCommand({ action: 'audioCommand', command: 'mute' }));
+      document.getElementById('btn-discord-recap').addEventListener('click', () => sendCommand({ action: 'discordRecap' }));
+      document.getElementById('btn-obs-reload').addEventListener('click', () => sendCommand({ action: 'reloadScreens' }));
+      document.getElementById('btn-obs-leader').addEventListener('click', () => sendCommand({
+        action: 'triggerAlert',
+        useLiveLeader: true
+      }));
+      document.getElementById('btn-obs-victory').addEventListener('click', () => sendCommand({ action: 'testVictory' }));
+
+      document.getElementById('btn-send-banner').addEventListener('click', () => {
+        const msg = document.getElementById('alert-message').value.trim();
+        if (!msg) return setActionMsg('Type a message first', true);
+        sendCommand({
+          action: 'triggerAlert',
+          pushDiscord: document.getElementById('alert-discord').checked,
+          alert: {
+            type: 'LEADER',
+            repo: 'LIVE',
+            repoLabel: 'GTA6PC PORT',
+            eyebrow: 'LIVE STREAM ANNOUNCEMENT',
+            headline: document.getElementById('alert-headline').value.trim() || 'BREAKING!',
+            bigNum: document.getElementById('alert-tag').value.trim() || 'LIVE',
+            title: msg,
+            author: 'Broadcaster',
+            sourceNote: 'Phone Remote'
+          }
+        });
+      });
+
+      document.getElementById('btn-save-cfg').addEventListener('click', async () => {
+        setActionMsg('Saving...');
+        const patch = {
+          youtubeUrl: document.getElementById('cfg-yt').value.trim(),
+          wantedLabel: document.getElementById('cfg-wanted').value.trim(),
+          goalPctText: document.getElementById('cfg-goal').value.trim()
+        };
+        const wh = document.getElementById('cfg-discord').value.trim();
+        if (wh) patch.discordWebhookUrl = wh;
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Password': adminPass },
+          body: JSON.stringify(patch)
+        });
+        setActionMsg(res.ok ? 'Config saved ✓' : 'Save failed', !res.ok);
+        refreshStatus();
+      });
+
+      document.getElementById('btn-test-wh').addEventListener('click', async () => {
+        const res = await fetch('/api/test-webhook', { method: 'POST', headers: { 'X-Admin-Password': adminPass } });
+        const d = await res.json().catch(() => ({}));
+        setActionMsg(res.ok ? 'Discord test sent ✓' : (d.error || 'Webhook error'), !res.ok);
+      });
+
+      if (adminPass) unlock(adminPass, Boolean(localStorage.getItem('gta6_remote_pass')));
+      setInterval(() => { if (!deck.classList.contains('hidden')) refreshStatus(); }, 15000);
+    })();
+  </script>
+</body>
+</html>

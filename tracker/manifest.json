@@ -1,0 +1,18 @@
+{
+  "name": "GTA6PC PORT | Live Race Tracker",
+  "short_name": "GTA6PC PORT",
+  "description": "24/7 live tracker for GTA 6 PC port repos, PortWatch VI rankings, and developer progress.",
+  "start_url": "/?obs=true",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06070d",
+  "theme_color": "#06070d",
+  "icons": [
+    {
+      "src": "images/gta6pc-avatar.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

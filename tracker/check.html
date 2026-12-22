@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0914">
+  <title>PortWatch VI · PC Performance &amp; Spec Checker</title>
+  <meta name="description" content="Check how your CPU, GPU, RAM, and Storage perform against live PortWatch VI GTA 6 PC port projects.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/check.css">
+  <link rel="icon" type="image/svg+xml" href="images/gta6pc-avatar.svg">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-link">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">PORTWATCH VI</span>
+        <span class="brand-tag">SPEC CHECKER</span>
+      </a>
+      <div class="live-status" id="live-status" role="status" aria-live="polite">
+        <span class="status-pulse" id="status-pulse"></span>
+        <span id="status-text">Connecting to PortWatch VI...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro-bar">
+      <div>
+        <h1>Can your PC run <span class="accent-text">GTA 6 PC Port</span>?</h1>
+        <p class="intro-sub">Select your CPU, GPU, RAM, and storage to benchmark against live PortWatch VI verified builds.</p>
+      </div>
+      <div class="preset-row" role="group" aria-label="Quick hardware presets">
+        <span class="preset-label">Quick Presets:</span>
+        <button type="button" class="preset-btn" data-preset="budget">Budget 1080p</button>
+        <button type="button" class="preset-btn is-active" data-preset="screenshot">7500F + RTX 5080</button>
+        <button type="button" class="preset-btn" data-preset="mid">Mid 1440p</button>
+        <button type="button" class="preset-btn" data-preset="ultra">9800X3D + 5090</button>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left: Hardware & PortWatch Project Selector -->
+      <section class="panel builder-panel" aria-labelledby="builder-heading">
+        <div class="panel-header">
+          <h2 id="builder-heading">Your Hardware &amp; Target Build</h2>
+          <span class="panel-badge" id="project-count-badge">LIVE API</span>
+        </div>
+
+        <form id="spec-form" class="spec-form" autocomplete="off">
+          <div class="field-group">
+            <label for="project-select">PortWatch VI Project</label>
+            <select id="project-select" name="project">
+              <option value="victory-nvidia">Loading live PortWatch VI projects...</option>
+            </select>
+            <div class="field-hint" id="project-meta-hint">Fetching verified baseline &amp; FPS from PortWatch VI...</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="cpu-select">CPU (Processor)</label>
+              <span class="mono-pill" id="cpu-spec-pill">6C / 12T</span>
+            </div>
+            <select id="cpu-select" name="cpu"></select>
+            <div class="custom-cpu-grid" id="custom-cpu-grid" hidden>
+              <div>
+                <label for="custom-cpu-cores" class="sub-label">Cores</label>
+                <input type="number" id="custom-cpu-cores" min="2" max="64" value="8">
+              </div>
+              <div>
+                <label for="custom-cpu-threads" class="sub-label">Threads</label>
+                <input type="number" id="custom-cpu-threads" min="2" max="128" value="16">
+              </div>
+              <div>
+                <label for="custom-cpu-tier" class="sub-label">Single-Core Tier</label>
+                <select id="custom-cpu-tier">
+                  <option value="0.58">Older / Entry (Zen 2 / 10th Gen)</option>
+                  <option value="0.78">Mid-Range (Zen 3 / 12th Gen)</option>
+                  <option value="0.95" selected>Modern (Zen 4 / 13th-14th Gen)</option>
+                  <option value="1.15">Flagship (Zen 5 / X3D / Ultra)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="gpu-select">GPU (Graphics Card)</label>
+              <span class="mono-pill" id="gpu-vram-pill">16 GB VRAM</span>
+            </div>
+            <select id="gpu-select" name="gpu"></select>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label for="ram-capacity">RAM Capacity</label>
+              <select id="ram-capacity" name="ramCapacity">
+                <option value="8">8 GB</option>
+                <option value="16" selected>16 GB</option>
+                <option value="32">32 GB</option>
+                <option value="64">64 GB</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="ram-type">Memory Type</label>
+              <select id="ram-type" name="ramType">
+                <option value="DDR4">DDR4</option>
+                <option value="DDR5" selected>DDR5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label for="storage-type">Storage Drive</label>
+              <select id="storage-type" name="storageType">
+                <option value="NVMe">NVMe SSD</option>
+                <option value="SSD" selected>SATA SSD</option>
+                <option value="HDD">HDD (Hard Drive)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="storage-size">Available Space</label>
+              <select id="storage-size" name="storageSize">
+                <option value="150">150 GB</option>
+                <option value="250" selected>250 GB</option>
+                <option value="500">500 GB</option>
+                <option value="1000">1 TB</option>
+                <option value="2000">2 TB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Performance Target</label>
+            <div class="target-grid" id="target-grid" role="radiogroup" aria-label="Performance target">
+              <button type="button" class="target-card is-active" data-target="1080p-low">
+                <span class="tc-title">1080p Low</span>
+                <span class="tc-sub">30–60 FPS · minimum</span>
+              </button>
+              <button type="button" class="target-card" data-target="series-s">
+                <span class="tc-title">Series S parity</span>
+                <span class="tc-sub">1080p · 30 FPS</span>
+              </button>
+              <button type="button" class="target-card" data-target="1080p-high">
+                <span class="tc-title">1080p High</span>
+                <span class="tc-sub">60 FPS solid</span>
+              </button>
+              <button type="button" class="target-card" data-target="series-x">
+                <span class="tc-title">Series X parity</span>
+                <span class="tc-sub">Dynamic 4K · 30 FPS</span>
+              </button>
+              <button type="button" class="target-card" data-target="1440p-high">
+                <span class="tc-title">1440p High</span>
+                <span class="tc-sub">60 FPS</span>
+              </button>
+              <button type="button" class="target-card" data-target="4k-ultra">
+                <span class="tc-title">4K Ultra</span>
+                <span class="tc-sub">60+ FPS</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="upscaler-mode">Upscaling &amp; Frame Generation</label>
+            <select id="upscaler-mode" name="upscaler">
+              <option value="none">Native (No Upscaling)</option>
+              <option value="quality" selected>DLSS / FSR Quality</option>
+              <option value="fg">DLSS / FSR + Frame Gen</option>
+            </select>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Performance Result Card (Screenshot-Inspired Dark Purple Card) -->
+      <section class="panel result-card" aria-labelledby="verdict-title" aria-live="polite">
+        <div class="result-hero">
+          <div class="progress-ring-wrapper">
+            <progress id="target-ring" class="progress-ring" value="85" max="100" aria-label="Overall target performance" aria-valuetext="85% of target"></progress>
+            <div class="progress-ring-content" aria-hidden="true">
+              <span class="ring-pct" id="ring-pct">85%</span>
+              <span class="ring-sub">of target</span>
+            </div>
+          </div>
+
+          <div class="verdict-copy">
+            <h2 class="verdict-title" id="verdict-title">Borderline: low settings</h2>
+            <p class="verdict-desc" id="verdict-desc">You may need DLSS/FSR and lower settings for a stable frame rate.</p>
+            <div class="fps-readout">
+              <span class="fps-chip" id="fps-estimate">~22 FPS est.</span>
+              <span class="fps-baseline" id="fps-baseline">Baseline: 20 fps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bars-section">
+          <div class="spec-row" id="row-gpu">
+            <div class="spec-row-top">
+              <span class="spec-label">GPU</span>
+              <span class="spec-status is-good" id="gpu-status">PLENTY OF HEADROOM</span>
+            </div>
+            <div class="spec-name" id="gpu-name-display">RTX 5080 (16 GB)</div>
+            <div class="bar-track">
+              <div class="bar-fill is-good" id="gpu-bar" style="width: 100%"></div>
+              <div class="target-tick" id="gpu-tick" style="left: 60%"></div>
+            </div>
+          </div>
+
+          <div class="spec-row" id="row-cpu">
+            <div class="spec-row-top">
+              <span class="spec-label">CPU</span>
+              <span class="spec-status is-good" id="cpu-status">MEETS TARGET</span>
+            </div>
+            <div class="spec-name" id="cpu-name-display">Ryzen 5 7500F (6C/12T)</div>
+            <div class="bar-track">
+              <div class="bar-fill is-good" id="cpu-bar" style="width: 72%"></div>
+              <div class="target-tick" id="cpu-tick" style="left: 60%"></div>
+            </div>
+          </div>
+
+          <div class="spec-row" id="row-ram">
+            <div class="spec-row-top">
+              <span class="spec-label">RAM</span>
+              <span class="spec-status is-good" id="ram-status">MEETS MIN</span>
+            </div>
+            <div class="spec-name" id="ram-name-display">16 GB DDR5</div>
+            <div class="bar-track">
+              <div class="bar-fill is-good" id="ram-bar" style="width: 60%"></div>
+              <div class="target-tick" id="ram-tick" style="left: 60%"></div>
+            </div>
+          </div>
+
+          <div class="spec-row" id="row-storage">
+            <div class="spec-row-top">
+              <span class="spec-label">STORAGE</span>
+              <span class="spec-status is-warn" id="storage-status">TIGHT SPACE</span>
+            </div>
+            <div class="spec-name" id="storage-name-display">SSD · 250 GB</div>
+            <div class="bar-track">
+              <div class="bar-fill is-warn" id="storage-bar" style="width: 50%"></div>
+              <div class="target-tick" id="storage-tick" style="left: 60%"></div>
+            </div>
+          </div>
+
+          <div class="target-legend">
+            <span class="legend-tick" aria-hidden="true"></span>
+            <span>line = what the target needs</span>
+          </div>
+        </div>
+
+        <div class="feature-pills" id="feature-pills">
+          <span class="pill is-supported">DirectX 12 / Vulkan</span>
+          <span class="pill is-supported" id="pill-dlss">DLSS</span>
+          <span class="pill is-supported" id="pill-fsr">FSR</span>
+          <span class="pill" id="pill-fg">Frame Gen</span>
+          <span class="pill is-supported">Keyboard &amp; mouse</span>
+          <span class="pill is-supported">Controllers</span>
+        </div>
+
+        <div class="portwatch-notes" id="portwatch-notes">
+          <div class="notes-header">
+            <span class="notes-title" id="notes-project-name">VIctory-NVIDIA</span>
+            <span class="notes-score" id="notes-project-score">Score 90</span>
+          </div>
+          <ul class="notes-list" id="notes-list">
+            <li>Connecting to live PortWatch VI telemetry...</li>
+          </ul>
+        </div>
+
+        <p class="disclaimer">
+          GTA 6 PC Port builds are <strong class="warn-strong">experimental / not fully playable yet</strong>. Results are estimates from live PortWatch VI hardware profiling and community developer data.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/check.js"></script>
+</body>
+</html>

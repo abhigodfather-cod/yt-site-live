@@ -1,0 +1,20 @@
+{
+  "name": "gta6-pc-port-tracker",
+  "version": "2.0.0",
+  "description": "Real-time GTA 6 PC Port Race Live Tracker powered by Git, GitHub, PortWatch VI, and YouTube Live",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "gta6",
+    "pc-port",
+    "portwatch",
+    "git",
+    "github",
+    "live-tracker",
+    "obs"
+  ],
+  "license": "MIT"
+}

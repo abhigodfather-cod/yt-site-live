@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gta6pc-port-tracker
+    runtime: node
+    plan: free
+    buildCommand: echo "Ready"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: YOUTUBE_URL
+        sync: false
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: GIST_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

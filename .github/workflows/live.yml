@@ -56,7 +56,7 @@ jobs:
           IN_Q: ${{ inputs.quality }}
         run: |
           URL="${IN_URL:-$VAR_URL}"
-          if [ -z "$URL" ]; then echo "::error::No site URL. Set the SITE_URL repository variable or pass site_url."; exit 1; fi
+          URL=$(bash tracker/ensure_site.sh "$URL")
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           if [ -n "$IN_AUDIO" ]; then
             curl -fsSL "$IN_AUDIO" -o /tmp/bed.mp3 && echo "audio=/tmp/bed.mp3" >> "$GITHUB_OUTPUT" || true

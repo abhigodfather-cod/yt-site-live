@@ -35,9 +35,13 @@ jobs:
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-dejavu
 
-      - name: Render
+      - name: Ensure tracker site is reachable
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+        run: echo "SITE_URL=$(bash tracker/ensure_site.sh "$SITE_URL")" >> "$GITHUB_ENV"
+
+      - name: Render
+        env:
           LIVE_ID: ${{ vars.LIVE_ID }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
